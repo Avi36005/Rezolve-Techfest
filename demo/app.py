@@ -85,4 +85,4 @@ def serve(port=8765):
     server.serve_forever()
 
 if __name__=="__main__":
-    serve()
+    serve(int(sys.argv[1]) if len(sys.argv)>1 else 8765)
