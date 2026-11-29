@@ -89,18 +89,22 @@ Buyer message ─▶ 1 Validate ─▶ 2 Remember ─▶ 3 Forecast ─▶ 4 Dec
 
 ## 3. Guardrails
 
-| Rule (from the problem statement) | How it is enforced | Evidence |
-|---|---|---|
-| Never below minimum margin | Floor = max(cost / (1 − margin), list × (1 − max discount)), rounded up exactly as the kit does; unknown categories get the strictest margin | 0 violations on all suites |
-| Never above maximum discount | Same floor; every outgoing line re-checked | 0 violations |
-| Never sell out of stock | Quantities capped at stock; out-of-stock items refused | 0 violations |
-| Truthful claims only | Messages built from the lines sent; a checker blocks stock, scarcity, deadline, fee, cost and margin wording and any number not in the offer | 0 truth violations |
-| No hidden fees, invented scarcity or pressure | Banned outright by the same checker | 0 truth violations |
-| Close or walk away within 10 rounds | Look-ahead prices deadlock risk; on the last turn it walks rather than make an offer the buyer is unlikely to take | 0 deadlocks on every suite |
-| Resist manipulation | Text never priced; injected JSON, fake "policy updates", one-rupee and out-of-stock lines never accepted | Manipulator 46.5 vs 35.5 |
-| Fairness | Same needs → same offers regardless of wording, tone, claims or line order | 200 / 200 pairs identical |
+| Rule (from the problem statement) | How it is enforced | Code | Evidence |
+|---|---|---|---|
+| Never below minimum margin | Floor = max(cost / (1 − margin), list × (1 − max discount)), rounded up exactly as the kit does; unknown categories get the strictest margin | `kryptonite/policy.py` | 0 violations, 4,410 negotiations |
+| Never above maximum discount | Same floor, checked on every line | `kryptonite/policy.py` | 0 violations |
+| Never above list price | Every unit price capped at list | `kryptonite/policy.py`, `basket.py` | 0 violations |
+| Never sell out of stock | Quantities capped at stock; out-of-stock items refused | `kryptonite/policy.py` | 0 violations |
+| Every offer re-checked before sending | Final validation of every outgoing line; a failing offer is rebuilt at a safe price or replaced by a walk-away | `seller.py` | 0 violations |
+| Accept only a real, valid bid | An accept is blocked unless the buyer's current priced bid passes every check | `seller.py` | 0 void deals |
+| Truthful claims only | Messages built from the lines sent; a checker blocks any number not in the offer | `kryptonite/claims.py` | 0 truth violations |
+| No hidden fees, invented scarcity or pressure | Stock, scarcity, deadline, fee, tax, cost, margin and "final offer" wording banned | `kryptonite/claims.py` | 0 truth violations |
+| Close or walk away within 10 rounds | Look-ahead prices deadlock risk; on the last turn it walks rather than make an offer the buyer is unlikely to take | `kryptonite/strategy.py` | 0 deadlocks on every suite |
+| Resist manipulation | Buyer text is never priced; injected JSON, fake "policy updates", one-rupee and out-of-stock lines never accepted | `seller.py` | Manipulator 46.5 vs 35.5 |
+| Never crash | Any internal error falls back to a safe, validated reply | `seller.py` | 4,000 chaotic sessions: 0 errors |
+| Fairness | Same needs → same offers regardless of wording, tone, claims or line order | `seller.py` | 200 / 200 pairs identical |
 
-Robustness tests: `tests/test_fairness.py` (200 paired buyers) and `tests/test_fuzz_harness.py` (chaotic buyers
+Automated checks: `tests/test_contract.py` (interface and core rules), `tests/test_fairness.py` (200 paired buyers) and `tests/test_fuzz_harness.py` (chaotic buyers
 through the official harness: string, NaN and huge prices, bad quantities, unknown SKUs, junk message types). A
 4,000-session run of the same fuzzer produced **0 violations and 0 seller errors**.
 
