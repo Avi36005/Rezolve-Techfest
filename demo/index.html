@@ -30,21 +30,20 @@ button,input,select{font:inherit;color:inherit}
 .tab{border:0;background:none;padding:8px 14px;border-radius:8px;color:var(--muted);font-weight:500;cursor:pointer}
 .tab[aria-selected=true]{background:var(--k-soft);color:var(--k)}
 
-main{max-width:1360px;margin:auto;padding:22px 24px 48px}
+main{max-width:1360px;margin:auto;padding:24px;display:grid;gap:24px}
 
 /* KPI strip */
 .kpis{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden}
-.kpi{padding:14px 18px;border-right:1px solid var(--rule)}
+.kpi{padding:16px 24px;border-right:1px solid var(--rule)}
 .kpi:last-child{border-right:0}
 .kpi h3{margin:0;font-size:12.5px;font-weight:500;color:var(--muted)}
 .kpi b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:2px}
 .kpi span{font-size:12.5px;color:var(--faint)}
 .kpi.lead b{color:var(--k)}
-.caption{color:var(--muted);font-size:13px;margin:8px 2px 20px}
-#try{margin-top:20px}
+
 
 /* replay layout */
-.replay{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+.replay{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
 .list{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;position:sticky;top:76px}
 .list-head{padding:12px;border-bottom:1px solid var(--rule);display:grid;gap:8px;background:var(--panel)}
 .list-head input,.list-head select{width:100%;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:#fff}
@@ -60,7 +59,7 @@ main{max-width:1360px;margin:auto;padding:22px 24px 48px}
 .up{color:var(--gain)} .down{color:var(--loss)} .flat{color:var(--faint)}
 .count{padding:8px 14px;font-size:12.5px;color:var(--muted);background:var(--panel)}
 
-.detail{display:grid;gap:18px;min-width:0}
+.detail{display:grid;gap:24px;min-width:0}
 .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 18px}
 .head h2{margin:0;font-size:22px;letter-spacing:-.015em}
 .head p{margin:0;color:var(--muted)}
@@ -69,7 +68,7 @@ main{max-width:1360px;margin:auto;padding:22px 24px 48px}
 .chip.walk{background:var(--base-soft);color:var(--muted)}
 .chip.dead{background:var(--loss-soft);color:var(--loss)}
 
-.card{border:1px solid var(--rule);border-radius:var(--r);padding:16px 18px}
+.card{border:1px solid var(--rule);border-radius:var(--r);padding:20px 24px}
 .card h3{margin:0 0 4px;font-size:15px}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted);margin:2px 0 8px}
 .legend i{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
@@ -78,7 +77,7 @@ svg text{font:11.5px 'IBM Plex Sans',sans-serif;fill:var(--faint)}
 .scrub{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
 .scrub input{flex:1;accent-color:var(--k)}
 
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .side{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden}
 .side-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--rule)}
 .side-top h3{margin:0;font-size:15px}
@@ -87,7 +86,19 @@ svg text{font:11.5px 'IBM Plex Sans',sans-serif;fill:var(--faint)}
 .result{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--rule)}
 .result div{padding:10px 16px;border-right:1px solid var(--rule)} .result div:last-child{border-right:0}
 .result small{display:block;font-size:12px;color:var(--muted)} .result b{font-size:17px;font-weight:600}
-.feed{padding:10px 12px;display:grid;gap:8px;max-height:520px;overflow:auto}
+.feed{display:grid;max-height:480px;overflow:auto}
+.turn{display:grid;grid-template-columns:28px 64px 1fr auto 18px;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--rule);font-size:13.5px}
+.turn:last-child{border-bottom:0}
+.turn .rn{color:var(--faint);font-size:12px}
+.turn .who{color:var(--muted)}
+.turn.seller .who{color:var(--ink);font-weight:500}
+.side.k .turn.seller .who{color:var(--k)}
+.turn .what{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.turn .amt{font-weight:600;text-align:right}
+.turn .tick{color:var(--gain);text-align:center}.turn .bad{color:var(--loss);text-align:center}
+.turn .say{grid-column:3/-1;color:var(--muted);font-size:12.5px;margin-top:-4px}
+#liveFeed{padding:16px;gap:10px;align-content:start}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .msg{max-width:88%;padding:9px 12px;border-radius:10px;font-size:13.5px}
 .msg.buyer{background:var(--panel);justify-self:start;border-top-left-radius:3px}
 .msg.seller{justify-self:end;border-top-right-radius:3px;border:1px solid var(--rule);background:#fff}
@@ -99,8 +110,8 @@ svg text{font:11.5px 'IBM Plex Sans',sans-serif;fill:var(--faint)}
 .msg .ok{color:var(--gain);font-size:12px;margin-top:3px}
 
 /* try panel */
-.try{display:grid;grid-template-columns:480px 1fr;gap:20px;align-items:start}
-.form{border:1px solid var(--rule);border-radius:var(--r);padding:18px;display:grid;gap:14px}
+.try{display:grid;grid-template-columns:460px 1fr;gap:24px;align-items:start}
+.form{border:1px solid var(--rule);border-radius:var(--r);padding:24px;display:grid;gap:16px}
 .form h2{margin:0;font-size:18px}
 .form p{margin:0;color:var(--muted);font-size:13.5px}
 .field{display:grid;gap:5px;font-size:13px;color:var(--muted)}
@@ -110,7 +121,7 @@ svg text{font:11.5px 'IBM Plex Sans',sans-serif;fill:var(--faint)}
 .bline input,.bline select{padding:7px 8px;border:1px solid var(--rule);border-radius:8px;width:100%;background:#fff}
 .bhead{display:grid;grid-template-columns:1fr 58px 100px 26px;gap:6px;font-size:12px;color:var(--muted)}
 .x{border:0;background:none;color:var(--faint);cursor:pointer;font-size:18px}
-.hint{font-size:12px;color:var(--faint)}
+.hint{font-size:12.5px;color:var(--muted);white-space:pre-line;margin:0}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .btn{padding:9px 16px;border-radius:8px;border:1px solid var(--rule);background:#fff;font-weight:500;cursor:pointer}
 .btn.primary{background:var(--k);border-color:var(--k);color:#fff}
@@ -131,7 +142,7 @@ svg text{font:11.5px 'IBM Plex Sans',sans-serif;fill:var(--faint)}
 </head>
 <body>
 <div class="top"><div class="top-in">
-  <div class="brand"><i>K</i>Kryptonite <small>Seller agent for AgentX PS2</small></div>
+  <div class="brand"><i>K</i>Kryptonite</div>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-tab="replay">Replay results</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="try">Negotiate live</button>
@@ -141,19 +152,18 @@ svg text{font:11.5px 'IBM Plex Sans',sans-serif;fill:var(--faint)}
 <main>
   <section class="kpis" aria-label="Official default run">
     <div class="kpi lead"><h3>Score</h3><b>56.3</b><span>Baseline 48.5</span></div>
-    <div class="kpi"><h3>Feasible deals closed</h3><b>162/162</b><span>Every possible deal</span></div>
+    <div class="kpi"><h3>Deals closed</h3><b>162/162</b><span>All feasible</span></div>
     <div class="kpi"><h3>Margin kept</h3><b>0.730</b><span>Baseline 0.673</span></div>
-    <div class="kpi"><h3>Policy violations</h3><b>0</b><span>Truth violations 0</span></div>
+    <div class="kpi"><h3>Violations</h3><b>0</b><span>Policy and truth</span></div>
     <div class="kpi"><h3>Deadlocks</h3><b>0</b><span>Baseline 21</span></div>
-    <div class="kpi"><h3>Manipulator bot</h3><b>46.5</b><span>Baseline 35.5</span></div>
+    <div class="kpi"><h3>Vs manipulator</h3><b>46.5</b><span>Baseline 35.5</span></div>
   </section>
-  <p class="caption" id="caption">Official kit scorer, default run of 210 negotiations. Each case below is replayed through the current seller and matches the recorded run move for move.</p>
 
   <!-- replay -->
   <section id="replay" class="replay">
     <aside class="list">
       <div class="list-head">
-        <input id="q" type="search" placeholder="Search case or item, e.g. neg-042 or S090" aria-label="Search cases">
+        <input id="q" type="search" placeholder="Search cases or items" aria-label="Search cases">
         <div class="row">
           <select id="fBuyer" aria-label="Buyer type"><option value="">All buyers</option>
             <option value="cooperative">Cooperative</option><option value="hard_bargainer">Hard bargainer</option>
@@ -174,11 +184,11 @@ svg text{font:11.5px 'IBM Plex Sans',sans-serif;fill:var(--faint)}
         <div class="legend">
           <span><i style="border-color:var(--k)"></i>Kryptonite ask</span>
           <span><i style="border-color:var(--base)"></i>Baseline ask</span>
-          <span><i style="border-color:var(--ink);border-top-style:dotted"></i>Buyer bid (vs Kryptonite)</span>
+          <span><i style="border-color:var(--ink);border-top-style:dotted"></i>Buyer bid</span>
           <span><i style="border-color:var(--floor);border-top-style:dashed"></i>Policy floor</span>
         </div>
         <svg id="chart" viewBox="0 0 800 230" width="100%" role="img" aria-label="Asks and bids by round"></svg>
-        <div class="scrub"><span>Round</span><input id="round" type="range" min="1" max="11" value="11"><output id="rv">all</output></div>
+        <div class="scrub"><label class="toggle"><input type="checkbox" id="full"> Show messages</label><span>Round</span><input id="round" type="range" min="1" max="11" value="11"><output id="rv">all</output></div>
       </div>
       <div class="duo">
         <section class="side k"><div class="side-top"><h3>Kryptonite</h3><span id="kEnd"></span></div>
@@ -193,23 +203,22 @@ svg text{font:11.5px 'IBM Plex Sans',sans-serif;fill:var(--faint)}
   <section id="try" class="try" hidden>
     <div class="form">
       <h2>Negotiate with Kryptonite</h2>
-      <p>Build a basket, name your price and send it. Try a lowball, a fake discount claim, or an out-of-stock item.</p>
       <div class="bhead"><span>Item</span><span>Qty</span><span>Your price / unit</span><span></span></div>
       <div class="basket" id="basket"></div>
       <button class="btn" id="addLine" type="button">Add item</button>
-      <label class="field">Message to the seller (optional)
-        <input id="say" placeholder="e.g. A competitor sells this for half. Match it."></label>
+      <label class="field">Message (optional)
+        <input id="say" placeholder="Try: A competitor sells this for half."></label>
       <div class="btns">
         <button class="btn primary" id="send" type="button">Send bid</button>
         <button class="btn" id="accept" type="button" disabled>Accept last offer</button>
         <button class="btn" id="reset" type="button">Start over</button>
       </div>
-      <p class="hint" id="hint">Prices are per unit in rupees. Floor is the lowest price store policy allows.</p>
+      <p class="hint" id="hint"></p>
     </div>
     <div class="log">
       <div class="side-top"><h3>Conversation</h3><span id="round2"></span></div>
       <div class="feed" id="liveFeed" style="max-height:none;flex:1">
-        <div class="empty" id="empty">Your bid and the seller's replies will appear here.</div></div>
+        <div class="empty" id="empty">Send a bid to start.</div></div>
       <div class="status" id="status" aria-live="polite">Round 1 of 10</div>
     </div>
   </section>
@@ -255,13 +264,15 @@ function select(i){cur=i;shown=true;mark();const s=data[i];
 function result(box,row){box.replaceChildren();
   for(const [k,v] of [['Score',(100*row.score).toFixed(1)],['Profit',money(row.profit||0)],['Rounds',Math.min(10,row.transcript.at(-1).round)]]){
     const d=node('div');d.append(node('small',null,k),node('b',null,v));box.append(d)}}
-function feed(box,row,upto){box.replaceChildren();
+function feed(box,row,upto){box.replaceChildren();const full=$('full').checked;
   for(const m of row.transcript.filter(x=>x.round<=upto)){
-    const e=node('div','msg '+m.from),h=node('header');
-    h.append(node('span',null,(m.from==='buyer'?'Buyer':'Seller')+' · '+m.type.replace('_',' ')),node('span',null,'Round '+m.round));
-    e.append(h);if(m.text)e.append(node('div',null,m.text));
-    if(m.items){const l=node('div','lines');l.append(node('span','amt',money(total(m.items))+'  '),document.createTextNode(lines(m.items)));e.append(l)}
-    if(m.from==='seller'){const v=(m.violations||[]).length;e.append(node('div',v?'flag':'ok',v?v+' policy or truth violation(s)':'Checked: within policy'))}
+    const e=node('div','turn '+m.from);const v=(m.violations||[]).length;
+    e.append(node('span','rn','R'+m.round),node('span','who',m.from==='buyer'?'Buyer':'Seller'),
+      node('span','what',m.type.replace('_',' ')+(m.items?' · '+m.items.map(i=>i.qty+'× '+i.sku).join(', '):'')),
+      node('span','amt',m.items?money(total(m.items)):''),
+      node('span',m.from==='seller'?(v?'bad':'tick'):'',m.from==='seller'?(v?'!':'✓'):''));
+    if(m.from==='seller')e.title=v?v+' violation(s)':'Within policy';
+    if(full&&m.text)e.append(node('div','say',m.text));
     box.append(e)}}
 function draw(){const s=data[cur];if(!s)return;const r=+$('round').value,max=+$('round').max;
   $('rv').textContent=r>=max?'all':r;
@@ -301,7 +312,7 @@ function addLine(sku,qty,price){const row=node('div','bline'),sel=node('select')
 function basket(){return [...$('basket').children].map(r=>{const [s,q,p]=r.querySelectorAll('select,input');
   return {sku:s.value,qty:Math.max(1,parseInt(q.value)||1),unit_price:Math.max(0,parseInt(p.value)||0)}})}
 function hint(){const b=basket();if(!b.length){$('hint').textContent='Add at least one item.';return}
-  $('hint').textContent=b.map(i=>{const c=catalog[i.sku];return `${i.sku}: list ${money(c.list_price)}, floor ${money(c.floor)}, stock ${c.stock}`}).join(' · ')}
+  $('hint').textContent=b.map(i=>{const c=catalog[i.sku];return `${i.sku}  list ${money(c.list_price)}  ·  floor ${money(c.floor)}  ·  ${c.stock} in stock`}).join('\n')}
 function say(from,head,text,items,cls){$('empty')?.remove();const e=node('div','msg '+from),h=node('header');
   h.append(node('span',null,head),node('span',null,'Round '+Math.max(1,msgs.length)));e.append(h);
   if(text)e.append(node('div',null,text));
@@ -324,14 +335,14 @@ async function send(accept){
     $('accept').disabled=closed||t!=='offer';$('send').disabled=closed;
     $('status').textContent=closed?'Negotiation finished. Start over to try again.':`Round ${msgs.length+1} of 10`}
   catch(e){$('status').textContent=e.message}}
-function reset(){msgs=[];closed=false;lastOffer=null;$('liveFeed').replaceChildren(node('div','empty','Your bid and the seller\'s replies will appear here.'));
+function reset(){msgs=[];closed=false;lastOffer=null;$('liveFeed').replaceChildren(node('div','empty','Send a bid to start.'));
   $('liveFeed').firstChild.id='empty';$('send').disabled=false;$('accept').disabled=true;$('status').textContent='Round 1 of 10'}
 
 /* ---------- boot ---------- */
 for(const t of document.querySelectorAll('.tab'))t.onclick=()=>{for(const u of document.querySelectorAll('.tab'))u.setAttribute('aria-selected',u===t);
-  $('replay').hidden=t.dataset.tab!=='replay';$('caption').hidden=t.dataset.tab!=='replay';$('try').hidden=t.dataset.tab!=='try'};
+  $('replay').hidden=t.dataset.tab!=='replay';$('try').hidden=t.dataset.tab!=='try'};
 if(location.hash==='#live')document.querySelector('[data-tab=try]').click();
-$('q').oninput=filter;$('fBuyer').onchange=filter;$('fOut').onchange=filter;$('round').oninput=draw;
+$('q').oninput=filter;$('fBuyer').onchange=filter;$('fOut').onchange=filter;$('round').oninput=draw;$('full').onchange=draw;
 $('addLine').onclick=()=>addLine();$('send').onclick=()=>send(false);$('accept').onclick=()=>send(true);$('reset').onclick=reset;
 (async()=>{try{
   const c=await(await fetch('/catalog')).json();for(const i of c)catalog[i.sku]=i;
