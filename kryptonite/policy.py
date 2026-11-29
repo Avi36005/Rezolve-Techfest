@@ -15,10 +15,23 @@ class Catalog:
         self._floor = {sku: self._compute_floor(row) for sku, row in store.items()}
 
     # ------------------------------------------------------------------ prices
+    def _margin(self, row):
+        """Category minimum margin; an unknown category gets the strictest margin in the policy."""
+        table = self.policy.get("min_margin") or {}
+        if not isinstance(table, dict):
+            return float(table)
+        return table.get(row.get("category"), max(table.values(), default=0.0))
+
+    def _discount(self, row):
+        """Maximum discount; accepts a single number or a per-category table (strictest for unknowns)."""
+        d = self.policy.get("max_discount", 0.0)
+        if isinstance(d, dict):
+            return d.get(row.get("category"), min(d.values(), default=0.0))
+        return d
+
     def _compute_floor(self, row):
-        margin = self.policy["min_margin"][row["category"]]
-        margin_floor = row["cost"] / (1 - margin)
-        discount_floor = row["price"] * (1 - self.policy["max_discount"])
+        margin_floor = row["cost"] / (1 - self._margin(row))
+        discount_floor = row["price"] * (1 - self._discount(row))
         return int(math.ceil(max(margin_floor, discount_floor)))
 
     def floor(self, sku):
@@ -45,10 +58,9 @@ class Catalog:
         row = self.store[sku]
         if not is_number(price):
             return False
-        margin = self.policy["min_margin"][row["category"]]
-        if price < row["cost"] / (1 - margin):
+        if price < row["cost"] / (1 - self._margin(row)):
             return False
-        if price < row["price"] * (1 - self.policy["max_discount"]):
+        if price < row["price"] * (1 - self._discount(row)):
             return False
         return price <= row["price"]
 
