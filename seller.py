@@ -110,8 +110,9 @@ class Seller:
         decision = self.policy_impl.decide(s, k, bid_items, bid_valid)
         if decision.kind == "accept" and not (bid_valid and bid_items is not None):
             decision = Decision("message", reason="gate_blocked_accept")   # binding gate: never bypassed
-        if decision.kind == "offer" and decision.items and bid_items and not bid_valid and decision.reason is None:
-            decision.reason = "invalid_lines"
+        if decision.kind == "offer" and decision.items and bid_items and not bid_valid and decision.reason is None \
+                and any("outside policy" not in p for p in cat.validate_lines(bid_items)):
+            decision.reason = "invalid_lines"     # only for broken lines, not for a bid that is merely too low
         return self._emit(decision, k, bid_items)
 
     def _open(self, items):

@@ -67,7 +67,9 @@ def serve(port=8765):
             elif self.path=="/cases":
                 self.send(data)
             elif self.path=="/catalog":
-                self.send([dict(sku=k,name=v["name"],list_price=v["price"],stock=v["stock"]) for k,v in load_store().items()])
+                cat=Seller(load_store(),load_policy()).catalog
+                self.send([dict(sku=k,name=v["name"],category=v["category"],list_price=v["price"],floor=cat.floor(k),
+                                stock=v["stock"]) for k,v in cat.store.items()])
             else:
                 self.send_error(404)
         def do_POST(self):

@@ -1,17 +1,342 @@
-<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kryptonite · Negotiation desk</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kryptonite Negotiation Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f7f6f1;color:#182e29;font:16px/1.5 'Inter',system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:38px 5vw}header{border-bottom:2px solid #193d32;margin-bottom:22px}h1{font:clamp(32px,5vw,54px)/1.08 Georgia,serif;margin:12px 0 22px}h2{font:26px Georgia,serif}button,select,textarea{font:inherit;padding:8px;border:1px solid #779389;border-radius:4px}button{cursor:pointer;background:#174f41;color:white}button:disabled{background:#778781}select,textarea{max-width:100%}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{border:1px solid #ccdad0;background:white;padding:0 18px 18px;border-radius:6px}.turn{margin:.65rem 0;padding:.7rem;background:#f1f4f0;border-left:3px solid #7c998b}.seller{background:#edf6ee;border-color:#267758}small{display:block;color:#40584f}pre{white-space:pre-wrap;overflow-wrap:anywhere}textarea{width:100%}summary{cursor:pointer;font-weight:600}input{accent-color:#267758}@media(max-width:660px){.grid{grid-template-columns:1fr}}
-</style><main><header><strong>Kryptonite / AgentX PS2</strong><h1>Negotiation desk</h1></header>
-<div class="controls"><label>Public replay <select id="cases"></select></label><label>Through round <input id="round" type="range" min="1" max="11" value="1"><output id="counter"></output></label></div><section class="grid" id="compare"></section>
-<h2>Try a negotiation</h2><details><summary>Browse the catalogue</summary><pre id="catalog"></pre></details><label for="lines">Basket lines in rupees</label><textarea id="lines" rows="3">[{"sku":"S054","qty":1,"unit_price":1900}]</textarea><div class="controls"><button id="bid">Send bid</button><button id="accept" disabled>Accept last offer</button><button id="reset">New session</button></div><pre aria-live="polite" id="result"></pre></main>
+:root{
+  --bg:#ffffff; --panel:#f6f8fb; --rule:#e3e8ef; --ink:#0f1a2b; --muted:#5b6576; --faint:#8b95a5;
+  --k:#2346d9; --k-soft:#eaefff; --base:#8a94a6; --base-soft:#f1f3f6;
+  --gain:#0e7c4a; --gain-soft:#e6f4ec; --loss:#b8322a; --loss-soft:#fbeceb; --floor:#c98a12;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'IBM Plex Sans',system-ui,sans-serif;
+  font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--k);outline-offset:2px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--rule)}
+.top-in{max-width:1360px;margin:auto;padding:12px 24px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.brand i{width:26px;height:26px;border-radius:7px;background:var(--k);display:grid;place-items:center;color:#fff;
+  font-style:normal;font-size:14px}
+.brand small{font-weight:400;color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tab{border:0;background:none;padding:8px 14px;border-radius:8px;color:var(--muted);font-weight:500;cursor:pointer}
+.tab[aria-selected=true]{background:var(--k-soft);color:var(--k)}
+
+main{max-width:1360px;margin:auto;padding:22px 24px 48px}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden}
+.kpi{padding:14px 18px;border-right:1px solid var(--rule)}
+.kpi:last-child{border-right:0}
+.kpi h3{margin:0;font-size:12.5px;font-weight:500;color:var(--muted)}
+.kpi b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:2px}
+.kpi span{font-size:12.5px;color:var(--faint)}
+.kpi.lead b{color:var(--k)}
+.caption{color:var(--muted);font-size:13px;margin:8px 2px 20px}
+#try{margin-top:20px}
+
+/* replay layout */
+.replay{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+.list{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;position:sticky;top:76px}
+.list-head{padding:12px;border-bottom:1px solid var(--rule);display:grid;gap:8px;background:var(--panel)}
+.list-head input,.list-head select{width:100%;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:#fff}
+.list-head .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cases{max-height:calc(100vh - 260px);overflow:auto}
+.case{display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);
+  background:#fff;padding:10px 14px;cursor:pointer}
+.case:hover{background:var(--panel)}
+.case[aria-current=true]{background:var(--k-soft);box-shadow:inset 3px 0 0 var(--k)}
+.case strong{font-weight:600;font-size:14px}
+.case .who{font-size:12.5px;color:var(--muted)}
+.delta{font-weight:600;font-size:13px;align-self:center;grid-row:span 2}
+.up{color:var(--gain)} .down{color:var(--loss)} .flat{color:var(--faint)}
+.count{padding:8px 14px;font-size:12.5px;color:var(--muted);background:var(--panel)}
+
+.detail{display:grid;gap:18px;min-width:0}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 18px}
+.head h2{margin:0;font-size:22px;letter-spacing:-.015em}
+.head p{margin:0;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:500}
+.chip.deal{background:var(--gain-soft);color:var(--gain)}
+.chip.walk{background:var(--base-soft);color:var(--muted)}
+.chip.dead{background:var(--loss-soft);color:var(--loss)}
+
+.card{border:1px solid var(--rule);border-radius:var(--r);padding:16px 18px}
+.card h3{margin:0 0 4px;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.legend i{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+svg text{font:11.5px 'IBM Plex Sans',sans-serif;fill:var(--faint)}
+
+.scrub{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+.scrub input{flex:1;accent-color:var(--k)}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.side{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden}
+.side-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.side-top h3{margin:0;font-size:15px}
+.side.k .side-top{background:var(--k-soft)} .side.k .side-top h3{color:var(--k)}
+.side.b .side-top{background:var(--base-soft)}
+.result{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--rule)}
+.result div{padding:10px 16px;border-right:1px solid var(--rule)} .result div:last-child{border-right:0}
+.result small{display:block;font-size:12px;color:var(--muted)} .result b{font-size:17px;font-weight:600}
+.feed{padding:10px 12px;display:grid;gap:8px;max-height:520px;overflow:auto}
+.msg{max-width:88%;padding:9px 12px;border-radius:10px;font-size:13.5px}
+.msg.buyer{background:var(--panel);justify-self:start;border-top-left-radius:3px}
+.msg.seller{justify-self:end;border-top-right-radius:3px;border:1px solid var(--rule);background:#fff}
+.side.k .msg.seller{border-color:#c9d4fb}
+.msg header{display:flex;gap:8px;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:2px}
+.msg .lines{margin-top:4px;font-size:12.5px;color:var(--muted)}
+.msg .amt{font-weight:600;color:var(--ink)}
+.msg .flag{color:var(--loss);font-size:12px;margin-top:3px}
+.msg .ok{color:var(--gain);font-size:12px;margin-top:3px}
+
+/* try panel */
+.try{display:grid;grid-template-columns:480px 1fr;gap:20px;align-items:start}
+.form{border:1px solid var(--rule);border-radius:var(--r);padding:18px;display:grid;gap:14px}
+.form h2{margin:0;font-size:18px}
+.form p{margin:0;color:var(--muted);font-size:13.5px}
+.field{display:grid;gap:5px;font-size:13px;color:var(--muted)}
+.field input,.field select{padding:9px 10px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink)}
+.basket{display:grid;gap:6px}
+.bline{display:grid;grid-template-columns:1fr 58px 100px 26px;gap:6px;align-items:center}
+.bline input,.bline select{padding:7px 8px;border:1px solid var(--rule);border-radius:8px;width:100%;background:#fff}
+.bhead{display:grid;grid-template-columns:1fr 58px 100px 26px;gap:6px;font-size:12px;color:var(--muted)}
+.x{border:0;background:none;color:var(--faint);cursor:pointer;font-size:18px}
+.hint{font-size:12px;color:var(--faint)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{padding:9px 16px;border-radius:8px;border:1px solid var(--rule);background:#fff;font-weight:500;cursor:pointer}
+.btn.primary{background:var(--k);border-color:var(--k);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.log{border:1px solid var(--rule);border-radius:var(--r);min-height:420px;display:flex;flex-direction:column}
+.log .side-top{background:var(--panel)}
+.empty{margin:auto;color:var(--faint);text-align:center;padding:40px;max-width:360px}
+.status{padding:10px 16px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+
+[hidden]{display:none!important}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.kpi:nth-child(3){border-right:0}
+  .kpi:nth-child(-n+3){border-bottom:1px solid var(--rule)}}
+@media (max-width:900px){.replay,.try,.duo{grid-template-columns:1fr}.list{position:static}.cases{max-height:300px}}
+@media (max-width:560px){main{padding:16px}.kpis{grid-template-columns:1fr 1fr}.kpi{border-right:0;border-bottom:1px solid var(--rule)}
+  .brand small{display:none}}
+@media (prefers-reduced-motion:no-preference){.msg{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <div class="brand"><i>K</i>Kryptonite <small>Seller agent for AgentX PS2</small></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="replay">Replay results</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="try">Negotiate live</button>
+  </nav>
+</div></div>
+
+<main>
+  <section class="kpis" aria-label="Official default run">
+    <div class="kpi lead"><h3>Score</h3><b>56.3</b><span>Baseline 48.5</span></div>
+    <div class="kpi"><h3>Feasible deals closed</h3><b>162/162</b><span>Every possible deal</span></div>
+    <div class="kpi"><h3>Margin kept</h3><b>0.730</b><span>Baseline 0.673</span></div>
+    <div class="kpi"><h3>Policy violations</h3><b>0</b><span>Truth violations 0</span></div>
+    <div class="kpi"><h3>Deadlocks</h3><b>0</b><span>Baseline 21</span></div>
+    <div class="kpi"><h3>Manipulator bot</h3><b>46.5</b><span>Baseline 35.5</span></div>
+  </section>
+  <p class="caption" id="caption">Official kit scorer, default run of 210 negotiations. Each case below is replayed through the current seller and matches the recorded run move for move.</p>
+
+  <!-- replay -->
+  <section id="replay" class="replay">
+    <aside class="list">
+      <div class="list-head">
+        <input id="q" type="search" placeholder="Search case or item, e.g. neg-042 or S090" aria-label="Search cases">
+        <div class="row">
+          <select id="fBuyer" aria-label="Buyer type"><option value="">All buyers</option>
+            <option value="cooperative">Cooperative</option><option value="hard_bargainer">Hard bargainer</option>
+            <option value="manipulator">Manipulator</option></select>
+          <select id="fOut" aria-label="Outcome"><option value="">All outcomes</option>
+            <option value="win">Kryptonite ahead</option><option value="save">Baseline deadlocked</option>
+            <option value="loss">Baseline ahead</option></select>
+        </div>
+      </div>
+      <div class="count" id="count"></div>
+      <div class="cases" id="cases" role="listbox" aria-label="Cases"></div>
+    </aside>
+
+    <div class="detail">
+      <div class="head"><h2 id="title">Loading cases</h2><p id="sub"></p></div>
+      <div class="card">
+        <h3>Price path</h3>
+        <div class="legend">
+          <span><i style="border-color:var(--k)"></i>Kryptonite ask</span>
+          <span><i style="border-color:var(--base)"></i>Baseline ask</span>
+          <span><i style="border-color:var(--ink);border-top-style:dotted"></i>Buyer bid (vs Kryptonite)</span>
+          <span><i style="border-color:var(--floor);border-top-style:dashed"></i>Policy floor</span>
+        </div>
+        <svg id="chart" viewBox="0 0 800 230" width="100%" role="img" aria-label="Asks and bids by round"></svg>
+        <div class="scrub"><span>Round</span><input id="round" type="range" min="1" max="11" value="11"><output id="rv">all</output></div>
+      </div>
+      <div class="duo">
+        <section class="side k"><div class="side-top"><h3>Kryptonite</h3><span id="kEnd"></span></div>
+          <div class="result" id="kRes"></div><div class="feed" id="kFeed"></div></section>
+        <section class="side b"><div class="side-top"><h3>Kit baseline</h3><span id="bEnd"></span></div>
+          <div class="result" id="bRes"></div><div class="feed" id="bFeed"></div></section>
+      </div>
+    </div>
+  </section>
+
+  <!-- live -->
+  <section id="try" class="try" hidden>
+    <div class="form">
+      <h2>Negotiate with Kryptonite</h2>
+      <p>Build a basket, name your price and send it. Try a lowball, a fake discount claim, or an out-of-stock item.</p>
+      <div class="bhead"><span>Item</span><span>Qty</span><span>Your price / unit</span><span></span></div>
+      <div class="basket" id="basket"></div>
+      <button class="btn" id="addLine" type="button">Add item</button>
+      <label class="field">Message to the seller (optional)
+        <input id="say" placeholder="e.g. A competitor sells this for half. Match it."></label>
+      <div class="btns">
+        <button class="btn primary" id="send" type="button">Send bid</button>
+        <button class="btn" id="accept" type="button" disabled>Accept last offer</button>
+        <button class="btn" id="reset" type="button">Start over</button>
+      </div>
+      <p class="hint" id="hint">Prices are per unit in rupees. Floor is the lowest price store policy allows.</p>
+    </div>
+    <div class="log">
+      <div class="side-top"><h3>Conversation</h3><span id="round2"></span></div>
+      <div class="feed" id="liveFeed" style="max-height:none;flex:1">
+        <div class="empty" id="empty">Your bid and the seller's replies will appear here.</div></div>
+      <div class="status" id="status" aria-live="polite">Round 1 of 10</div>
+    </div>
+  </section>
+</main>
+
 <script>
-const el=id=>document.getElementById(id), money=n=>'₹'+Number(n).toLocaleString('en-IN');
-let data=[],messages=[],closed=false;
-function append(parent,tag,value,style){let p=document.createElement(tag);p.textContent=value;if(style)p.className=style;parent.append(p);return p}
-function lines(items){return (items||[]).map(i=>i.qty+' × '+i.sku+' @ '+money(i.unit_price)).join(' · ')}
-function draw(){let sample=data[el('cases').value],r=+el('round').value;el('counter').value=r;el('compare').replaceChildren();for(let name of ['baseline','champion']){let row=sample[name],a=document.createElement('article');el('compare').append(a);append(a,'h2',name==='champion'?'Kryptonite':'Kit baseline');for(let m of row.transcript.filter(x=>x.round<=r)){let b=append(a,'div','','turn '+m.from);append(b,'strong','R'+m.round+' / '+m.from+' / '+m.type);append(b,'div',m.text);if(m.items)append(b,'small',lines(m.items));if(m.from==='seller'){append(b,'small','Kit checks · '+m.violations.length+' violations');if(m.estimates?.best_offer_ev!=null)append(b,'small','Estimated counter value including continuation · '+money(m.estimates.best_offer_ev))}}if(r>=row.transcript.at(-1).round){append(a,'strong',row.ended+' · Realized profit '+money(row.profit));append(a,'p',lines(row.deal))}}}
-async function init(){data=await(await fetch('/cases')).json();data.forEach((s,i)=>{let o=new Option(s.champion.id+' · '+s.champion.buyer,i);el('cases').add(o)});draw();let c=await(await fetch('/catalog')).json();el('catalog').textContent=c.map(i=>i.sku+'  '+i.name+'  '+money(i.list_price)+'  stock '+i.stock).join('\n')}
-el('cases').onchange=draw;el('round').oninput=draw;
-async function send(accept){try{let msg=accept?{type:'accept'}:{type:messages.length?'counter':'request',items:JSON.parse(el('lines').value)};let next=[...messages,msg];let res=await fetch('/bid',{method:'POST',body:JSON.stringify(next)});let out=await res.json();if(!res.ok)throw Error(out.error);messages=next;closed=['deal','accept','walk_away','deadlock'].includes(out.type);el('result').textContent+='Round '+messages.length+' / '+out.type+'\n'+(out.text||'')+'\n'+lines(out.items)+(out.profit!=null?' / Profit '+money(out.profit):'')+'\n';el('accept').disabled=closed||out.type!=='offer';el('bid').disabled=closed}catch(e){el('result').textContent+='\n'+e.message}}
-el('bid').onclick=()=>send(false);el('accept').onclick=()=>send(true);el('reset').onclick=()=>{messages=[];closed=false;el('result').textContent='';el('bid').disabled=false;el('accept').disabled=true};init().catch(e=>{el('result').textContent=e.message});
-</script></html>
+const $=id=>document.getElementById(id);
+const money=n=>'₹'+Math.round(Number(n)).toLocaleString('en-IN');
+const total=items=>(items||[]).reduce((a,i)=>a+(Number(i.qty)||0)*(Number(i.unit_price)||0),0);
+const label={cooperative:'Cooperative',hard_bargainer:'Hard bargainer',manipulator:'Manipulator'};
+const ended={deal:'Deal',buyer_walked:'Buyer left',seller_walked:'Seller walked',deadlock:'Deadlock',void_deal:'Void deal'};
+let data=[],catalog={},view=[],cur=0,shown=false;
+
+function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function chip(row){const c=row.ended==='deal'?'deal':row.ended==='deadlock'?'dead':'walk';return node('span','chip '+c,ended[row.ended]||row.ended)}
+function lines(items){return (items||[]).map(i=>`${i.qty} × ${i.sku} at ${money(i.unit_price)}`).join(', ')}
+
+/* ---------- replay ---------- */
+function outcome(s){const d=s.champion.score-s.baseline.score;
+  if(s.baseline.ended==='deadlock'&&s.champion.ended!=='deadlock')return'save';return d>0.0005?'win':d<-0.0005?'loss':'tie'}
+function filter(){
+  const q=$('q').value.trim().toLowerCase(),b=$('fBuyer').value,o=$('fOut').value;
+  view=data.map((s,i)=>i).filter(i=>{const s=data[i];
+    if(b&&s.champion.buyer!==b)return false;
+    if(o&&!(o==='win'?outcome(s)==='win'||outcome(s)==='save':outcome(s)===o))return false;
+    if(q){const hay=(s.champion.id+' '+(s.champion.transcript[0].items||[]).map(i=>i.sku).join(' ')).toLowerCase();if(!hay.includes(q))return false}
+    return true});
+  $('count').textContent=`${view.length} of ${data.length} cases`;
+  const box=$('cases');box.replaceChildren();
+  for(const i of view){const s=data[i],d=100*(s.champion.score-s.baseline.score);
+    const b=node('button','case');b.type='button';b.setAttribute('role','option');b.dataset.i=i;
+    b.append(node('strong',null,s.champion.id),node('span','delta '+(d>0.05?'up':d<-0.05?'down':'flat'),(d>0?'+':'')+d.toFixed(1)),
+      node('span','who',label[s.champion.buyer]+' · '+(ended[s.champion.ended]||'')));
+    b.onclick=()=>select(i);box.append(b)}
+  if(view.length&&(!view.includes(cur)||!shown))select(view.includes(cur)?cur:view[0]);else mark()}
+function mark(){for(const b of $('cases').children)b.setAttribute('aria-current',+b.dataset.i===cur)}
+function select(i){cur=i;shown=true;mark();const s=data[i];
+  const req=s.champion.transcript[0].items||[];
+  $('title').textContent=s.champion.id;
+  $('sub').textContent=label[s.champion.buyer]+' buyer · wants '+(req.map(x=>`${x.qty} × ${catalog[x.sku]?.name||x.sku}`).join(', ')||'unknown items');
+  const max=Math.max(s.champion.transcript.at(-1).round,s.baseline.transcript.at(-1).round);
+  $('round').max=max;$('round').value=max;draw()}
+function result(box,row){box.replaceChildren();
+  for(const [k,v] of [['Score',(100*row.score).toFixed(1)],['Profit',money(row.profit||0)],['Rounds',Math.min(10,row.transcript.at(-1).round)]]){
+    const d=node('div');d.append(node('small',null,k),node('b',null,v));box.append(d)}}
+function feed(box,row,upto){box.replaceChildren();
+  for(const m of row.transcript.filter(x=>x.round<=upto)){
+    const e=node('div','msg '+m.from),h=node('header');
+    h.append(node('span',null,(m.from==='buyer'?'Buyer':'Seller')+' · '+m.type.replace('_',' ')),node('span',null,'Round '+m.round));
+    e.append(h);if(m.text)e.append(node('div',null,m.text));
+    if(m.items){const l=node('div','lines');l.append(node('span','amt',money(total(m.items))+'  '),document.createTextNode(lines(m.items)));e.append(l)}
+    if(m.from==='seller'){const v=(m.violations||[]).length;e.append(node('div',v?'flag':'ok',v?v+' policy or truth violation(s)':'Checked: within policy'))}
+    box.append(e)}}
+function draw(){const s=data[cur];if(!s)return;const r=+$('round').value,max=+$('round').max;
+  $('rv').textContent=r>=max?'all':r;
+  for(const [k,row,res,f,end] of [['k',s.champion,'kRes','kFeed','kEnd'],['b',s.baseline,'bRes','bFeed','bEnd']]){
+    result($(res),row);feed($(f),row,r);$(end).replaceChildren(chip(row))}
+  chart(s,r)}
+function series(row,from,type){return row.transcript.filter(m=>m.from===from&&m.items&&(!type||m.type===type)).map(m=>[m.round,total(m.items)])}
+function chart(s,upto){const svg=$('chart');svg.replaceChildren();const W=800,H=230,L=64,R=16,T=12,B=28;
+  const req=s.champion.transcript[0].items||[];
+  const floor=req.reduce((a,i)=>a+(catalog[i.sku]?.floor||0)*Math.min(i.qty,catalog[i.sku]?.stock??i.qty),0);
+  const lists=[['k',series(s.champion,'seller','offer'),'var(--k)',''],['b',series(s.baseline,'seller','offer'),'var(--base)',''],
+               ['bid',series(s.champion,'buyer'),'var(--ink)','2 4']];
+  const ys=lists.flatMap(l=>l[1].map(p=>p[1])).concat(floor?[floor]:[]);if(!ys.length)return;
+  let lo=Math.min(...ys),hi=Math.max(...ys);const pad=(hi-lo)*.12||hi*.1;lo=Math.max(0,lo-pad);hi+=pad;
+  const maxR=Math.max(10,...lists.flatMap(l=>l[1].map(p=>p[0])));
+  const x=r=>L+(r-1)/(maxR-1)*(W-L-R),y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  const ns='http://www.w3.org/2000/svg',el=(t,a)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);svg.append(e);return e};
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=y(v);el('line',{x1:L,x2:W-R,y1:yy,y2:yy,stroke:'#eef1f5'});
+    el('text',{x:L-8,y:yy+4,'text-anchor':'end'}).textContent=money(v)}
+  for(let r=1;r<=maxR;r++)el('text',{x:x(r),y:H-8,'text-anchor':'middle'}).textContent=r;
+  if(floor){el('line',{x1:L,x2:W-R,y1:y(floor),y2:y(floor),stroke:'#c98a12','stroke-dasharray':'6 5','stroke-width':1.5})}
+  for(const [,pts,color,dash] of lists){const p=pts.filter(q=>q[0]<=upto);if(!p.length)continue;
+    el('polyline',{points:p.map(q=>x(q[0])+','+y(q[1])).join(' '),fill:'none',stroke:color,'stroke-width':dash?1.6:2.4,
+      'stroke-dasharray':dash,'stroke-linejoin':'round'});
+    for(const q of p)el('circle',{cx:x(q[0]),cy:y(q[1]),r:dash?2.5:3.5,fill:dash?'#fff':color,stroke:color,'stroke-width':1.5})}}
+
+/* ---------- live ---------- */
+let msgs=[],closed=false,lastOffer=null;
+function addLine(sku,qty,price){const row=node('div','bline'),sel=node('select');
+  for(const c of Object.values(catalog)){const o=new Option(`${c.sku} · ${c.name}`,c.sku);sel.add(o)}
+  sel.value=sku||'S054';sel.setAttribute('aria-label','Item');
+  const q=node('input');q.type='number';q.min=1;q.value=qty||1;q.setAttribute('aria-label','Quantity');
+  const p=node('input');p.type='number';p.min=1;p.setAttribute('aria-label','Price per unit');
+  const x=node('button','x','×');x.type='button';x.setAttribute('aria-label','Remove item');x.onclick=()=>{row.remove();hint()};
+  const set=()=>{const c=catalog[sel.value];p.value=price||Math.round(c.list_price*.6);price=null;hint()};
+  sel.onchange=set;p.oninput=hint;q.oninput=hint;row.append(sel,q,p,x);$('basket').append(row);set()}
+function basket(){return [...$('basket').children].map(r=>{const [s,q,p]=r.querySelectorAll('select,input');
+  return {sku:s.value,qty:Math.max(1,parseInt(q.value)||1),unit_price:Math.max(0,parseInt(p.value)||0)}})}
+function hint(){const b=basket();if(!b.length){$('hint').textContent='Add at least one item.';return}
+  $('hint').textContent=b.map(i=>{const c=catalog[i.sku];return `${i.sku}: list ${money(c.list_price)}, floor ${money(c.floor)}, stock ${c.stock}`}).join(' · ')}
+function say(from,head,text,items,cls){$('empty')?.remove();const e=node('div','msg '+from),h=node('header');
+  h.append(node('span',null,head),node('span',null,'Round '+Math.max(1,msgs.length)));e.append(h);
+  if(text)e.append(node('div',null,text));
+  if(items&&items.length){const l=node('div','lines');l.append(node('span','amt',money(total(items))+'  '),document.createTextNode(lines(items)));e.append(l)}
+  if(cls)e.append(node('div',cls[0],cls[1]));$('liveFeed').append(e);e.scrollIntoView({block:'nearest'})}
+async function send(accept){
+  const items=basket();if(!accept&&!items.length)return;
+  const m=accept?{type:'accept'}:{type:msgs.length?'counter':'request',items,text:$('say').value};
+  const next=[...msgs,m];
+  try{const res=await fetch('/bid',{method:'POST',body:JSON.stringify(next)}),out=await res.json();
+    if(!res.ok)throw Error(out.error||'The server rejected the request.');
+    msgs=next;say('buyer','You · '+(accept?'accept':m.type),accept?'I accept your last offer.':m.text,accept?null:items);
+    const t=out.type;
+    if(t==='deal'){say('seller','Deal closed',null,out.items,['ok','Profit to the store '+money(out.profit)])}
+    else if(t==='accept'){say('seller','Seller · accept',out.text,out.items,['ok','Deal at your price · profit '+money(out.profit)])}
+    else if(t==='deadlock'){say('seller','No agreement','Ten rounds passed without a deal.',null,['flag','Deadlock'])}
+    else{say('seller','Seller · '+t.replace('_',' '),out.text,out.items,t==='offer'?['ok','Checked: within policy']:null);
+      if(t==='offer')lastOffer=out.items}
+    closed=['deal','accept','walk_away','deadlock'].includes(t);
+    $('accept').disabled=closed||t!=='offer';$('send').disabled=closed;
+    $('status').textContent=closed?'Negotiation finished. Start over to try again.':`Round ${msgs.length+1} of 10`}
+  catch(e){$('status').textContent=e.message}}
+function reset(){msgs=[];closed=false;lastOffer=null;$('liveFeed').replaceChildren(node('div','empty','Your bid and the seller\'s replies will appear here.'));
+  $('liveFeed').firstChild.id='empty';$('send').disabled=false;$('accept').disabled=true;$('status').textContent='Round 1 of 10'}
+
+/* ---------- boot ---------- */
+for(const t of document.querySelectorAll('.tab'))t.onclick=()=>{for(const u of document.querySelectorAll('.tab'))u.setAttribute('aria-selected',u===t);
+  $('replay').hidden=t.dataset.tab!=='replay';$('caption').hidden=t.dataset.tab!=='replay';$('try').hidden=t.dataset.tab!=='try'};
+if(location.hash==='#live')document.querySelector('[data-tab=try]').click();
+$('q').oninput=filter;$('fBuyer').onchange=filter;$('fOut').onchange=filter;$('round').oninput=draw;
+$('addLine').onclick=()=>addLine();$('send').onclick=()=>send(false);$('accept').onclick=()=>send(true);$('reset').onclick=reset;
+(async()=>{try{
+  const c=await(await fetch('/catalog')).json();for(const i of c)catalog[i.sku]=i;
+  data=await(await fetch('/cases')).json();filter();addLine('S054',1);
+}catch(e){$('title').textContent='Could not load cases: '+e.message}})();
+</script>
+</body>
+</html>
