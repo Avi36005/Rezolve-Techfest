@@ -121,7 +121,7 @@ confidence interval.
 | Promoted holdout 2 (now development) | 630 | 48.07 | **48.73** | 49.89 | −0.66 [−1.45, −0.01] | 0 / 0 |
 | **Fresh frozen holdout** (never tuned on) | 630 | **43.40** | 39.43 | 43.45 | **+3.97** [2.70, 5.34] | 0 / 54 |
 
-**0 policy violations and 0 truth violations on every suite (≈ 3,800 negotiations).**
+**0 policy violations and 0 truth violations on every suite (4,410 negotiations).**
 
 ### 4.2 Official default run by buyer type
 
