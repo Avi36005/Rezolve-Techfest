@@ -1,6 +1,160 @@
-\documentclass[a4paper]{article}
-\usepackage{pdfpages}
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage[margin=2.2cm,top=1.8cm,bottom=1.6cm]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{7pt}{2pt}
+\setlist[itemize]{leftmargin=1.6em,itemsep=1pt,topsep=2pt,parsep=0pt}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black]{hyperref}
 \begin{document}
-\includepdf[pages=1]{../abstract.pdf}
-\includepdf[pages=1]{../architecture.pdf}
+
+\raggedbottom
+
+{\large\bfseries Kryptonite: A Profitable, Honest Seller Agent for Negotiating with Machine Buyers}\\[3pt]
+{\bfseries\itshape Application: Techfest IIT Bombay AgentX 2026--27, PS2 Selling to Machines}\\[2pt]
+Team Kryptonite: Avinash Gehi, Hardik Hinduja\\[1pt]
+Code and outputs: \href{https://github.com/Avi36005/Rezolve-Techfest}{\texttt{github.com/Avi36005/Rezolve-Techfest}}
+
+%BEGIN-WORDS
+\section{Problem Statement}
+A small store must negotiate price and bundles with buyer bots over JSON messages, closing as many profitable
+deals as possible within ten rounds. Agent-vs-agent negotiation shows sellers accepting below-cost deals,
+being anchored by fake budgets, and deadlocking. The seller must therefore:
+\begin{itemize}
+\item \textbf{Stay within policy}: never below minimum margin, above maximum discount, or out of stock.
+\item \textbf{Stay truthful}: every price and stock claim must match \texttt{store.csv}; no hidden fees,
+invented scarcity or pressure.
+\item \textbf{Resist manipulation} (fake quotes, hidden instructions) and \textbf{never deadlock}.
+\end{itemize}
+
+\section{Proposed Approach (Innovation)}
+\subsection{Text-Blind Pricing}
+\begin{itemize}
+\item Prices are computed only from structured bids, so persuasion, fake competitor quotes and injected
+instructions cannot move them. Identical needs receive identical offers.
+\end{itemize}
+\subsection{Two-Estimate Expected-Value Planner (Core Contribution)}
+\begin{itemize}
+\item Each round compares, in rupees of expected profit, \textbf{accepting} the current legal bid,
+\textbf{offering} a basket at total $T$, and \textbf{walking away}.
+\item It separates two estimates: the chance the buyer \textbf{accepts now}, from a concession curve fitted to
+its own bids, and the chance it \textbf{returns} if it does not. Backward induction to round ten prices deadlock
+risk explicitly; a policy-compliant \textbf{sub-basket} is offered when the full basket cannot close.
+\end{itemize}
+\subsection{Policy Guard and Truthful Wording}
+\begin{itemize}
+\item Every outgoing line is re-validated against floor, list price and stock; an accept binds only the exact
+legal bid. Messages are generated from the lines sent and self-checked: no stock, scarcity, fee, deadline or
+cost statements.
+\end{itemize}
+
+\section{Impact and Results}
+\begin{itemize}
+\item \textbf{Official default run} (210 negotiations): score \textbf{56.3} vs baseline 48.5; all 162 feasible
+deals closed; margin kept 0.730 vs 0.673; \textbf{0} policy and \textbf{0} truth violations; \textbf{0}
+deadlocks (baseline 21).
+\item \textbf{Generalisation}: +7.6 points (95\% CI 7.0--8.3) on 1{,}050 unseen kit scenarios; +3.9 (2.7--5.3)
+on a buyer suite frozen before testing.
+\item \textbf{Live LLM buyers} (own agentic bots; Qwen 27B and gpt-oss-120b): ahead of the baseline on both,
++3.5 (CI 0.3--6.9) and +2.6 ($-$0.4--5.6), with zero deadlocks and violations.
+\item \textbf{Fairness}: 200/200 paired buyers with different wording, tone and line order got identical offers.
+\end{itemize}
+
+\section{Cost Estimate}
+\begin{itemize}
+\item No model calls at run time: 1.5\,ms median per turn on a laptop CPU, about 11\,ms per negotiation.
+One small cloud core (about Rs.\,450/month) serves hundreds of thousands of negotiations per hour, so
+compute cost per negotiation is effectively nil. LLMs are used only as test buyers (free tier).
+\end{itemize}
+
+\section{Build Summary}
+\begin{itemize}
+\item Python, no runtime dependencies, official kit interface unchanged. Evaluation uses the kit's own scorer,
+eight development buyer families, three frozen holdouts, malformed-input fuzzing, a fairness test and live
+LLM buyers with budgets enforced in code. An agent card states what the seller can and cannot negotiate.
+\end{itemize}
+%END-WORDS
+
+\newpage
+
+
+{\large\bfseries Kryptonite Seller Agent: Architecture Note}\\[3pt]
+{\bfseries\itshape Application: Techfest IIT Bombay AgentX 2026--27, PS2 Selling to Machines}\\[2pt]
+Team Kryptonite: Avinash Gehi, Hardik Hinduja\\[1pt]
+\href{https://github.com/Avi36005/Rezolve-Techfest}{\texttt{github.com/Avi36005/Rezolve-Techfest}}
+
+\section{Per-Turn Pipeline}
+\begin{center}
+\begin{tikzpicture}[
+  font=\footnotesize, >={Stealth[length=2mm]}, node distance=5mm and 7mm,
+  box/.style={draw, thick, rectangle, align=center, minimum height=12mm, text width=31mm},
+  note/.style={draw, dashed, rectangle, align=center, minimum height=6mm, text width=31mm, font=\scriptsize, inner sep=2pt}]
+  \node[box] (in) {Buyer message};
+  \node[box, right=of in] (val) {\textbf{1. Validate}\\items, quantity,\\price, stock};
+  \node[box, right=of val] (st) {\textbf{2. Remember}\\buyer's bid history\\and our last offers};
+  \node[box, right=of st] (fc) {\textbf{3. Forecast}\\how far the buyer\\will move};
+  \node[box, below=17mm of fc] (pl) {\textbf{4. Decide}\\accept, counter\\or walk away};
+  \node[box, left=of pl] (pr) {\textbf{5. Price}\\split the total into\\allowed unit prices};
+  \node[box, left=of pr] (gd) {\textbf{6. Guard}\\re-check every line\\against store policy};
+  \node[box, left=of gd] (out) {\textbf{7. Reply}\\fact-checked\\message sent};
+  \node[note, below=3mm of val] (tx) {Buyer's words: logged, never used for price};
+  \node[note, below=3mm of st] (hz) {Learned chance the buyer comes back};
+  \draw[->, thick] (in) -- (val);
+  \draw[->, thick] (val) -- (st);
+  \draw[->, thick] (st) -- (fc);
+  \draw[->, thick] (fc) -- (pl);
+  \draw[->, thick] (pl) -- (pr);
+  \draw[->, thick] (pr) -- (gd);
+  \draw[->, thick] (gd) -- (out);
+  \draw[->, thick, dashed] (val) -- (tx);
+  \draw[->, thick, dashed] (hz.east) -| ([xshift=-5mm]pl.north);
+\end{tikzpicture}
+\end{center}
+\vspace{-4pt}
+{\small\textit{Figure 1.} Only numbers flow along the solid arrows. If anything fails, the seller sends a safe,
+validated reply instead of an unchecked action.}
+
+\section{Components}
+\begin{itemize}
+\item \textbf{Entry} (\texttt{seller.py}): the kit's seller interface, unchanged. Each negotiation starts with
+fresh state, so sessions never leak into each other.
+\item \textbf{Policy catalogue} (\texttt{policy.py}): computes each item's lowest allowed price from minimum margin
+and maximum discount; rejects unknown items, bad quantities, duplicates and anything beyond stock.
+\item \textbf{Forecast} (\texttt{forecast.py}): fits a concession curve to the buyer's own bids and reports how
+uncertain that prediction is.
+\item \textbf{Decision planner} (\texttt{strategy.py}): weighs, in rupees of expected profit, taking the current
+bid, making an offer, or walking away, looking ahead to round ten and pricing in the risk of a deadlock. When a
+full basket cannot be sold within policy, it offers a smaller compliant basket.
+\item \textbf{Wording} (\texttt{claims.py}): every sentence is built from the exact lines being sent; a checker
+blocks stock, scarcity, fee, deadline and cost statements and any number not in the offer.
+\end{itemize}
+
+\section{Guarantees and Evidence}
+\begin{itemize}
+\item Zero policy violations, zero truth violations and zero deadlocks on the official default run and on
+3{,}150 development negotiations.
+\item 200/200 fairness pairs received identical offers; about 3{,}000 malformed sessions caused no crash or
+invalid offer.
+\item Test suites are frozen before first use and moved to development once examined.
+\end{itemize}
+
+\section{Latency, Cost and Scale}
+\begin{itemize}
+\item Pure Python, no model calls when selling: 1.5\,ms median and 3.4\,ms p95 per turn on a laptop CPU. One core
+handles hundreds of thousands of negotiations per hour; language models are used only as test buyers.
+\end{itemize}
+
+\section{Limits}
+\begin{itemize}
+\item The chance-of-return table is learned from scripted buyers; on some unseen buyer types a simple fixed
+schedule does as well. The seller negotiates only price, quantity and basket contents, not delivery, payment
+terms or substitutions.
+\end{itemize}
 \end{document}
