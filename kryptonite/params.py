@@ -32,3 +32,4 @@ HOLD_SHARE = 1.0           # hold no higher than this share of the forecast fina
 HOLD_AHEAD = 10            # hold target looks this many rounds ahead
 HOLD_MIN_E = 1.5           # only hold for slow-then-fast (Boulware) concession curves
 HOLD_MIN_PTS = 3
+FINAL_MIN_P = 0.5          # on the last turn, offer only if P(accept) >= this; else walk

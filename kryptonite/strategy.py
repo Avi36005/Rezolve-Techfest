@@ -206,6 +206,9 @@ class ExpectedValuePlanner:
         items, total = alloc
         planned[key] = min(T, planned.get(key, T))
         p = next((pp for TT, _, pp in ladder if TT == T), None)
+        if k >= self.R and P.FINAL_MIN_P and (p is None or p < P.FINAL_MIN_P):
+            # last turn: an offer the buyer is unlikely to take risks a deadlock; walk instead
+            return Decision("walk", reason="final_offer_unlikely", estimates=est)
         est.update(offer_total=total, p_accept=None if p is None else round(p, 3))
         reason = None if is_plan else "subset"
         return Decision("offer", items, b, reason=reason, estimates=est)
