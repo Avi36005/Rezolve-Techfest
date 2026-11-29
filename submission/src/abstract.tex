@@ -1,0 +1,74 @@
+\documentclass[conference,10pt]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\pagestyle{empty}
+\begin{document}
+\title{Kryptonite: A Profitable, Policy-Bound Seller Agent\\for Negotiating with Machine Buyers}
+\author{\IEEEauthorblockN{Team Kryptonite}
+\IEEEauthorblockA{Techfest IIT Bombay AgentX 2026--27, Problem Statement 2: Selling to Machines\\
+Code: \texttt{github.com/Avi36005/Rezolve-Techfest}}}
+\maketitle
+\thispagestyle{empty}
+
+% ---- ABSTRACT BODY: kept under 500 words (counted by submission/build.sh) ----
+%BEGIN-WORDS
+\section*{Abstract}
+\textit{Impact.} Shops are starting to sell to software buyers that bargain in rounds, quote fake competitor
+prices and hide instructions in their messages. A seller agent that concedes too fast gives away margin; one that
+holds too long deadlocks; one that trusts the buyer's words can be talked below cost. Kryptonite is a seller agent
+for a small store that closes profitable deals within ten rounds while never breaking store policy or stating
+anything the store data does not support.
+
+\textit{Innovation.} Pricing is a numeric planner that never reads buyer text, so persuasion, fake quotes and
+injected instructions cannot move a price. Each round it compares, in rupees of expected profit, accepting the
+current legal bid, offering a basket at a chosen total, and walking away. Two separate estimates drive the offer
+value: the probability the buyer accepts now, from a concession curve fitted to the buyer's own bids, and the
+probability the buyer returns if it does not, from a small leave-rate table. Backward induction to round ten
+prices the deadlock risk explicitly. When a full basket cannot be sold within policy, the planner offers a
+policy-compliant sub-basket as a closing quote. Every outgoing message is generated from the exact lines being
+sent and self-checked: no stock, scarcity, fee, deadline or cost statements and no number that is not a price in
+that offer.
+
+\textit{Build summary.} Python, no runtime dependencies, uses the official kit interface unchanged. Evaluation
+uses the kit's own scorer, independently written buyer families, three frozen holdout suites (each promoted to
+development once examined), a 200-pair fairness test, malformed-input fuzzing, and live language-model buyers
+(Qwen 27B and gpt-oss-120b via Groq) whose private budgets are enforced outside the model.
+
+\textit{Results.} On the official default run (210 negotiations) Kryptonite scores 56.3 against the kit
+baseline's 48.5, closes all 162 feasible deals as full baskets, keeps 0.730 of list-price margin (baseline
+0.673), with zero policy violations, zero truth violations and zero deadlocks (baseline 21). On 1{,}050 unseen kit
+scenarios the paired gain is +7.6 points (95\% CI 7.0--8.3); on a buyer suite frozen before testing, +3.9 (2.7--5.3).
+Against live language-model buyers it led the baseline on both model families over 19 scenarios each (+3.5,
+CI 0.3--6.9; +2.6, CI $-$0.4--5.6) with zero deadlocks and violations. All 200 fairness pairs (same needs, different wording, tone,
+claims and line order) received identical offers. Known limits are reported: a fixed concession schedule ties
+the planner on the frozen holdout and leads on one live model.
+
+\textit{Cost estimate.} The seller makes no model calls: a turn takes 1.5\,ms median (3.4\,ms p95) on a laptop
+CPU, about 11\,ms per negotiation. One small cloud core (about Rs.\,450 per month) can therefore serve hundreds
+of thousands of negotiations per hour; compute cost per negotiation is effectively nil and does not grow with
+buyer verbosity. Language models are used only to test the seller; a 19-scenario live comparison used about
+0.2 million tokens on a free tier.
+%END-WORDS
+
+\begin{table}[h]
+\centering
+\caption{Measured results (official kit scorer; higher is better)}
+\label{tab:res}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Suite & $n$ & Ours & Baseline & $\Delta$ [95\% CI] \\
+\midrule
+Official default (seed 0) & 210 & \textbf{56.3} & 48.5 & +7.8 [6.4, 9.5] \\
+Kit buyers, unseen seeds & 1050 & \textbf{53.4} & 45.8 & +7.6 [7.0, 8.3] \\
+Frozen holdout families & 630 & \textbf{43.4} & 39.4 & +3.9 [2.7, 5.3] \\
+Live LLM: Qwen 27B & 19 & \textbf{48.8} & 45.4 & +3.5 [0.3, 6.9] \\
+Live LLM: gpt-oss-120b & 19 & \textbf{48.8} & 46.1 & +2.6 [$-$0.4, 5.6] \\
+\midrule
+\multicolumn{5}{@{}l}{Default run: 162/162 feasible deals, 0 policy / 0 truth violations,} \\
+\multicolumn{5}{@{}l}{0 deadlocks (baseline 21); fairness 200/200 pairs identical.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{document}
