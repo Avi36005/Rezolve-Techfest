@@ -19,7 +19,7 @@ if _env.exists():
 
 # Provider: groq / gemini (OpenAI-compatible chat API) or ollama (local). Keys never leave os.environ.
 PROVIDERS = {
-    "groq": ("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY", "llama-3.3-70b-versatile"),
+    "groq": ("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY", "openai/gpt-oss-120b"),
     "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "GEMINI_API_KEY",
                "gemini-2.0-flash"),
 }
@@ -38,20 +38,27 @@ def _post(payload, schema):
             data = json.load(response)
         return data["response"], data["model"], data.get("prompt_eval_count"), data.get("eval_count")
     url, key_name, _ = PROVIDERS[PROVIDER]
-    body = {"model": MODEL, "temperature": 0, "max_tokens": 120, "response_format": {"type": "json_object"},
+    body = {"model": MODEL, "temperature": 0, "max_tokens": 600, "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": "Reply with one JSON object matching this schema: "
                           + json.dumps(schema)}, {"role": "user", "content": payload["prompt"]}]}
     req = urllib.request.Request(url, json.dumps(body).encode(), {
-        "Content-Type": "application/json", "Authorization": "Bearer " + os.environ[key_name]})
-    for wait in (0, 5, 20, 60):          # bounded retries on rate limits / transient errors
-        time.sleep(wait)
+        "Content-Type": "application/json", "User-Agent": "kryptonite-eval/1.0",
+        "Authorization": "Bearer " + os.environ[key_name]})
+    for attempt in range(12):            # bounded retries; free tiers are token-per-minute limited
         try:
             with urllib.request.urlopen(req, timeout=60) as response:
                 data = json.load(response)
             break
         except urllib.error.HTTPError as e:
-            if e.code not in (429, 500, 502, 503) or wait == 60:
+            if e.code == 400:            # provider rejected the model's output (e.g. invalid JSON): an invalid reply
+                return "", MODEL, None, None
+            if e.code not in (429, 500, 502, 503) or attempt == 11:
                 raise
+            try:
+                wait = float(e.headers.get("retry-after") or 0)
+            except ValueError:
+                wait = 0
+            time.sleep(min(90, max(wait, 5 * (attempt + 1))))
     usage = data.get("usage") or {}
     return (data["choices"][0]["message"]["content"], data.get("model", MODEL),
             usage.get("prompt_tokens"), usage.get("completion_tokens"))
