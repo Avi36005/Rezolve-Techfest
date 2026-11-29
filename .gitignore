@@ -9,3 +9,4 @@ prompts/
 *.zip
 AgentX*.pdf
 image.png
+outputs/*_variants.jsonl

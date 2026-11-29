@@ -1,0 +1,21 @@
+Team Kryptonite (Avinash Gehi, Hardik Hinduja)
+Techfest IIT Bombay AgentX 2026-27 - PS2 Selling to Machines
+
+Code repository and outputs on the public dev set:
+https://github.com/Avi36005/Rezolve-Techfest
+
+Reproduce the official default run (put the official starter kit at kit/ps2-selling-to-machines/):
+  cd kit/ps2-selling-to-machines
+  python evaluate.py --seller ../../seller.py
+Expected: SCORE 56.3 (baseline 48.5), 0 policy violations, 0 truth violations, 0 deadlocks.
+
+Outputs in the repository:
+  outputs/default.jsonl         every transcript of the official default run
+  outputs/default_stdout.txt    official scorer summary
+  outputs/benchmark.json        all suites with paired 95% confidence intervals
+  outputs/live_*.jsonl          live LLM-buyer transcripts (Qwen 27B, gpt-oss-120b)
+
+Files in this folder:
+  Kryptonite_Abstract_and_Architecture.pdf   abstract (page 1) and architecture note (page 2)
+  agent_card.pdf                             what the seller can and cannot negotiate
+  demo video (3 minutes)                     added by the team
