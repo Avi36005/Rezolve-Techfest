@@ -1,0 +1,203 @@
+{
+  "live_groq_openai-gpt-oss-120b.jsonl": {
+    "scenarios": 19,
+    "model_failures": 14,
+    "model_calls": 205,
+    "invalid_replies": 5,
+    "retries": 5,
+    "tokens_in": 99107,
+    "tokens_out": 60238,
+    "median_call_ms": 5798,
+    "models": [
+      "openai/gpt-oss-120b"
+    ],
+    "strategies": {
+      "champion": {
+        "score": 48.75,
+        "deals": 13,
+        "deadlocks": 0,
+        "policy": 0,
+        "truth": 0,
+        "ended": {
+          "deal": 13,
+          "seller_walked": 6
+        },
+        "by_persona": {
+          "cooperative": 63.82,
+          "hard": 55.06,
+          "impatient": 24.86
+        }
+      },
+      "baseline": {
+        "score": 46.11,
+        "deals": 13,
+        "deadlocks": 0,
+        "policy": 0,
+        "truth": 0,
+        "ended": {
+          "deal": 13,
+          "seller_walked": 6
+        },
+        "by_persona": {
+          "cooperative": 60.82,
+          "hard": 51.68,
+          "impatient": 23.38
+        }
+      },
+      "fixed": {
+        "score": 46.38,
+        "deals": 12,
+        "deadlocks": 0,
+        "policy": 0,
+        "truth": 0,
+        "ended": {
+          "deal": 12,
+          "seller_walked": 6,
+          "buyer_walked": 1
+        },
+        "by_persona": {
+          "cooperative": 54.86,
+          "hard": 56.46,
+          "impatient": 26.39
+        }
+      }
+    },
+    "champion_minus_baseline_ci95": [
+      2.64,
+      -0.42,
+      5.57
+    ],
+    "champion_minus_fixed_ci95": [
+      2.37,
+      -3.42,
+      10.67
+    ]
+  },
+  "live_groq_qwen-qwen3.8-27b.jsonl": {
+    "scenarios": 19,
+    "model_failures": 0,
+    "model_calls": 220,
+    "invalid_replies": 0,
+    "retries": 0,
+    "tokens_in": 110678,
+    "tokens_out": 9414,
+    "median_call_ms": 5274.5,
+    "models": [
+      "qwen/qwen3.8-27b"
+    ],
+    "strategies": {
+      "champion": {
+        "score": 48.83,
+        "deals": 13,
+        "deadlocks": 0,
+        "policy": 0,
+        "truth": 0,
+        "ended": {
+          "deal": 13,
+          "seller_walked": 6
+        },
+        "by_persona": {
+          "cooperative": 67.03,
+          "hard": 49.5,
+          "impatient": 26.93
+        }
+      },
+      "baseline": {
+        "score": 45.37,
+        "deals": 13,
+        "deadlocks": 0,
+        "policy": 0,
+        "truth": 0,
+        "ended": {
+          "deal": 13,
+          "seller_walked": 6
+        },
+        "by_persona": {
+          "cooperative": 60.17,
+          "hard": 51.79,
+          "impatient": 21.7
+        }
+      },
+      "fixed": {
+        "score": 50.49,
+        "deals": 13,
+        "deadlocks": 0,
+        "policy": 0,
+        "truth": 0,
+        "ended": {
+          "deal": 13,
+          "seller_walked": 6
+        },
+        "by_persona": {
+          "cooperative": 66.62,
+          "hard": 55.81,
+          "impatient": 26.35
+        }
+      }
+    },
+    "champion_minus_baseline_ci95": [
+      3.46,
+      0.32,
+      6.93
+    ],
+    "champion_minus_fixed_ci95": [
+      -1.66,
+      -3.57,
+      0.11
+    ]
+  },
+  "live_groq_qwen-qwen3.8-27b_s900_variants.jsonl": {
+    "scenarios": 0,
+    "model_failures": 60,
+    "model_calls": 8,
+    "invalid_replies": 0,
+    "retries": 0,
+    "tokens_in": 1554,
+    "tokens_out": 390,
+    "median_call_ms": 85497.0,
+    "models": [
+      "qwen/qwen3.8-27b"
+    ],
+    "strategies": {
+      "champion": {
+        "score": null,
+        "deals": 0,
+        "deadlocks": 0,
+        "policy": 0,
+        "truth": 0,
+        "ended": {},
+        "by_persona": {}
+      },
+      "champion:MAX_STEP=0.25": {
+        "score": null,
+        "deals": 0,
+        "deadlocks": 0,
+        "policy": 0,
+        "truth": 0,
+        "ended": {},
+        "by_persona": {}
+      },
+      "champion:MAX_STEP=0.4": {
+        "score": null,
+        "deals": 0,
+        "deadlocks": 0,
+        "policy": 0,
+        "truth": 0,
+        "ended": {},
+        "by_persona": {}
+      },
+      "fixed": {
+        "score": null,
+        "deals": 0,
+        "deadlocks": 0,
+        "policy": 0,
+        "truth": 0,
+        "ended": {},
+        "by_persona": {}
+      }
+    },
+    "champion_minus_champion:MAX_STEP=0.25_ci95": null,
+    "champion_minus_champion:MAX_STEP=0.4_ci95": null,
+    "champion_minus_fixed_ci95": null
+  }
+}
