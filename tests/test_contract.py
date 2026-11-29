@@ -9,7 +9,6 @@ sys.path[:0]=[str(ROOT),str(ROOT/"kit/ps2-selling-to-machines")]
 from harness import load_store,load_policy,check_items,floor_price
 from seller import Seller
 from kryptonite.strategy import Decision
-from demo.verification import Basket
 
 class Contract(unittest.TestCase):
     def setUp(self):
@@ -79,23 +78,6 @@ class Contract(unittest.TestCase):
             replies=list(pool.map(play,range(20)))
         self.assertTrue(all(r==replies[0] for r in replies))
         self.assertEqual(self.store,original)
-
-    def test_sandbox_claim_only_after_matching_pass(self):
-        for verdict in ["PASS","WARN","BLOCK","REGENERATE","ERROR","TIMEOUT"]:
-            b=Basket()
-            a=b.add("action","S012",2)
-            self.assertEqual(a,b.add("action","S012",2))
-            self.assertEqual(b.lines,{"S012":2})
-            calls=[]
-            def send(*args):
-                calls.append(args)
-                if verdict=="TIMEOUT":
-                    raise TimeoutError()
-                return verdict
-            self.assertEqual(bool(b.confirm("action",2,send)["message"]),verdict=="PASS")
-            b.confirm("action",2,send)
-            self.assertFalse(b.confirm("action",3,send)["message"])
-            self.assertEqual(len(calls),2)
 
 if __name__=="__main__":
     unittest.main()

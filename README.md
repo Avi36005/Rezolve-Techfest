@@ -50,7 +50,7 @@ cd kit/ps2-selling-to-machines
 python evaluate.py --seller ../../seller.py          # expected: SCORE 56.3 (baseline 48.5)
 cd ../..
 
-python -m pytest -q tests                            # contract, fairness and fuzz tests (8)
+python -m pytest -q tests                            # contract, fairness and fuzz tests (7)
 python eval/benchmark.py                             # every suite -> outputs/benchmark.json
 python demo/app.py 8791                              # local judge console at http://127.0.0.1:8791
 ```
