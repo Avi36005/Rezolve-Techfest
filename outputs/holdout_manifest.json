@@ -1,0 +1,35 @@
+{
+  "frozen_at": "2026-11-29T21:26:54+05:30",
+  "file": "eval/buyers_fresh.py",
+  "sha256": "f4d477a5a3f2b2ca738b1c102f211926a0accfae3b804a6b64f0cc5c6acd2181",
+  "kit_bot_holdout_seeds": [
+    3201,
+    3202,
+    3203,
+    3204,
+    3205
+  ],
+  "holdout_family_seeds": [
+    3101,
+    3102,
+    3103
+  ],
+  "development_seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "official_default": {
+    "seed": 0,
+    "n": 210
+  },
+  "rule": "No tuning on holdout seeds or families. Seed 0 is reported, not tuned on.",
+  "prior_suite": "buyers_final.py (seeds 2711-2713) examined and promoted to development; see second_holdout_manifest.json."
+}

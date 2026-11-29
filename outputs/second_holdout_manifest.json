@@ -1,0 +1,35 @@
+{
+  "frozen_at": "2026-11-29T19:46:40.987083+05:30",
+  "file": "eval/buyers_final.py",
+  "sha256": "590f8e39208b2e6418993cfa4538611c0d6b8fb428ca3b8e2e8579670f421027",
+  "kit_bot_holdout_seeds": [
+    2401,
+    2402,
+    2403,
+    2404,
+    2405
+  ],
+  "holdout_family_seeds": [
+    2711,
+    2712,
+    2713
+  ],
+  "development_seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "official_default": {
+    "seed": 0,
+    "n": 210
+  },
+  "rule": "No tuning on holdout seeds or families. Seed 0 is reported, not tuned on.",
+  "prior_suite": "First six-family suite and its seeds promoted to development. See first_holdout_manifest.json."
+}
