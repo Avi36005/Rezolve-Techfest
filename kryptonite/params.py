@@ -24,3 +24,11 @@ ACCEPT_SHARE = 1.0         # take a legal bid worth at least this share of the b
 RAISE_FROM = 9             # with MONOTONE_ASKS off, the planner may raise its own ask only from this round
 FINAL_MOVE_SD = 0.0        # extra last-round sd per unit of predicted concession (a miss there is a deadlock)
 MAX_STEP = 0.7             # largest share of the (last ask - floor) gap conceded in one round
+HOLD_BETA = 0              # Boulware ask floor: T >= F + (L-F)*HOLD_TOP*(1-(k/R)^HOLD_BETA); 0 = off
+HOLD_TOP = 1.0
+HAZARD_SCALE = 1.0         # multiplier on learned mid-negotiation leave probabilities
+HOLD_P = 0.0               # if the buyer-friendliest equally good ask has P(accept) below this, hold the highest
+HOLD_SHARE = 1.0           # hold no higher than this share of the forecast final willingness to pay
+HOLD_AHEAD = 10            # hold target looks this many rounds ahead
+HOLD_MIN_E = 1.5           # only hold for slow-then-fast (Boulware) concession curves
+HOLD_MIN_PTS = 3

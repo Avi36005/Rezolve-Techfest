@@ -54,7 +54,7 @@ class ExpectedValuePlanner:
     def _hazard(self, cls, t):
         table = self.hazard[cls]
         h = table[min(t, len(table) - 1)]
-        return max(h, P.HAZARD_FLOOR) if 1 < t < self.R else h
+        return max(h * P.HAZARD_SCALE, P.HAZARD_FLOOR) if 1 < t < self.R else h
 
     def _opener_class(self, s):
         region = "high" if s.points and s.points[0][1] >= .9*self.cat.floor_total(s.plan)/self.cat.listed(s.plan) else "low"
@@ -184,12 +184,19 @@ class ExpectedValuePlanner:
 
         # buyer-friendliest total within tolerance of the best expected value
         tol = self.ev_tol * pot
-        good = [T for T, e, _ in ladder if e >= ev - tol]
-        T = min(good)
+        good = [(T, pp) for T, e, pp in ladder if e >= ev - tol]
+        T, p_low = min(good)
+        if P.HOLD_P and p_low < P.HOLD_P and fc.ok and fc.e >= P.HOLD_MIN_E and len(s.points) >= P.HOLD_MIN_PTS:
+            # no real chance this round: a cheaper ask buys nothing, so keep the highest equally good price
+            target = int(fc.mean(min(self.R, k + P.HOLD_AHEAD)) * cat.listed(b) * P.HOLD_SHARE)
+            T = max([t for t, _ in good if t <= target] or [T])
         key = canonical(b)
         planned = s.__dict__.setdefault("planner_ask", {})
         if (self.monotone or k < P.RAISE_FROM) and key in planned:
             T = min(T, planned[key])
+        if P.HOLD_BETA and is_plan:
+            L0, F0 = cat.listed(b), cat.floor_total(b)
+            T = max(T, int(F0 + (L0 - F0) * P.HOLD_TOP * max(0.0, 1 - (k / self.R) ** P.HOLD_BETA)))
         if P.MAX_STEP < 1 and key in s.last_ask and is_plan:
             prev, F = s.last_ask[key], cat.floor_total(b)
             T = max(T, int(prev - P.MAX_STEP * (prev - F)))
