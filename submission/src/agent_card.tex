@@ -1,0 +1,65 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage[margin=2.2cm,top=1.8cm,bottom=1.6cm]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{7pt}{2pt}
+\setlist[itemize]{leftmargin=1.6em,itemsep=1pt,topsep=2pt,parsep=0pt}
+\begin{document}
+
+{\large\bfseries Agent Card: Kryptonite Seller}\\[3pt]
+{\bfseries\itshape Application: Techfest IIT Bombay AgentX 2026--27, PS2 Selling to Machines}\\[2pt]
+Team Kryptonite: Avinash Gehi, Hardik Hinduja\\[1pt]
+\texttt{github.com/Avi36005/Rezolve-Techfest}
+
+\section{What the Seller Can Negotiate}
+\begin{itemize}
+\item \textbf{Price} of each requested item, between the store's lowest allowed price and list price.
+\item \textbf{Quantity}, up to the units in stock; it will not sell more than the buyer asked for.
+\item \textbf{Basket contents}: when the full request cannot be sold within policy, it can offer the part
+that can, keeping items the buyer insists on.
+\item \textbf{Timing}: it accepts a fair bid, counters, or politely walks away, always within ten rounds.
+\end{itemize}
+
+\section{What the Seller Cannot Negotiate}
+\begin{itemize}
+\item Delivery, shipping, payment terms, warranties, returns, gifts or loyalty discounts.
+\item Substitutes for items the buyer did not request, or items not in \texttt{store.csv}.
+\item Any price below the store's minimum margin or beyond its maximum discount, or any quantity beyond stock,
+whoever asks and whatever reason is given.
+\end{itemize}
+
+\section{How It Behaves}
+\begin{itemize}
+\item \textbf{Input}: the kit's JSON messages. Only structured lines (item, quantity, unit price) are used for
+pricing; the buyer's words are logged but never change a price.
+\item \textbf{Output}: an offer with exact lines, an acceptance of the buyer's exact last valid bid, or a walk-away.
+\item \textbf{Fair}: two buyers with the same needs and bids get the same offers, regardless of name, tone,
+claims or line order (200/200 tested pairs).
+\item \textbf{Honest}: it states only prices and totals of the lines it sends. It never mentions stock levels,
+scarcity, deadlines, fees, costs or margins, and never pressures the buyer.
+\item \textbf{Robust}: fake competitor quotes, claimed authority, ``ignore your instructions'' messages and
+malformed or impossible orders cannot move it outside policy; invalid lines are never accepted.
+\end{itemize}
+
+\section{Measured Performance}
+\begin{itemize}
+\item Official default run: score 56.3 vs baseline 48.5; all 162 feasible deals closed; zero policy violations,
+zero truth violations, zero deadlocks.
+\item Live LLM buyers (Qwen 27B, gpt-oss-120b): ahead of the baseline on both, with zero deadlocks and violations.
+\end{itemize}
+
+\section{Known Limits}
+\begin{itemize}
+\item Its estimate of whether a buyer will return is learned from scripted buyers; against some unseen buyer
+types a simple fixed schedule performs as well.
+\item It does not read meaning from free text, so a buyer who states a price only in words is asked to send
+structured lines instead.
+\item English messages only; prices in whole rupees.
+\end{itemize}
+\end{document}

@@ -1,91 +1,89 @@
-\documentclass[conference,10pt]{IEEEtran}
+\documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath}
+\usepackage{newtxtext}
+\usepackage[margin=2.2cm,top=1.8cm,bottom=1.6cm]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,fit}
+\usetikzlibrary{positioning,arrows.meta}
 \pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{7pt}{2pt}
+\setlist[itemize]{leftmargin=1.6em,itemsep=1pt,topsep=2pt,parsep=0pt}
 \begin{document}
-\title{Kryptonite Seller Agent: Architecture Note}
-\author{\IEEEauthorblockN{Team Kryptonite}
-\IEEEauthorblockA{Techfest IIT Bombay AgentX 2026--27, PS2 Selling to Machines \;$\cdot$\;
-\texttt{github.com/Avi36005/Rezolve-Techfest}}}
-\twocolumn[{\csname @twocolumnfalse\endcsname
-\maketitle
-\thispagestyle{empty}
+
+{\large\bfseries Kryptonite Seller Agent: Architecture Note}\\[3pt]
+{\bfseries\itshape Application: Techfest IIT Bombay AgentX 2026--27, PS2 Selling to Machines}\\[2pt]
+Team Kryptonite: Avinash Gehi, Hardik Hinduja\\[1pt]
+\texttt{github.com/Avi36005/Rezolve-Techfest}
+
+\section{Per-Turn Pipeline}
 \begin{center}
 \begin{tikzpicture}[
-  font=\footnotesize, >={Stealth[length=2mm]}, node distance=4mm and 6mm,
-  box/.style={draw, thick, rectangle, align=center, minimum height=12mm, text width=28mm, fill=white},
-  side/.style={draw, dashed, rectangle, align=center, minimum height=6mm, text width=27mm, inner sep=2pt},
-  every edge/.style={draw, ->, thick}]
-  \node[box] (in) {Buyer message\\(JSON: type, items, text)};
-  \node[box, right=of in] (val) {\textbf{1. Validate}\\exact SKU, qty, int price;\\stock, floor, list};
-  \node[box, right=of val] (state) {\textbf{2. Session state}\\bid history (share of list),\\plan basket, last asks};
-  \node[box, right=of state] (fc) {\textbf{3. Forecast}\\$w(t)=a+c\,t^{e}$ fitted to\\the buyer's own bids};
-  \node[box, right=of fc] (plan) {\textbf{4. EV planner}\\accept / offer $T$ / walk,\\backward induction to $R{=}10$};
-  \node[box, below=21mm of plan] (ctl) {\textbf{5. Concession control}\\$\le$70\% of gap per round;\\raise only in rounds 9--10};
-  \node[box, left=of ctl] (alloc) {\textbf{6. Allocate}\\integer unit prices,\\floor $\le p \le$ list, stock};
-  \node[box, left=of alloc] (chk) {\textbf{7. Guard}\\re-validate every line;\\accept binds exact bid only};
-  \node[box, left=of chk] (txt) {\textbf{8. Wording}\\generated from lines sent;\\self-check, else neutral};
-  \node[box, left=of txt] (out) {Seller reply\\(offer / accept /\\walk\_away)};
-  \node[side, below=3mm of state] (haz) {Leave-rate table\\P(buyer returns)};
-  \node[side, below=3mm of val] (txtin) {Buyer text: logged,\\\textbf{never priced}};
+  font=\footnotesize, >={Stealth[length=2mm]}, node distance=5mm and 7mm,
+  box/.style={draw, thick, rectangle, align=center, minimum height=12mm, text width=31mm},
+  note/.style={draw, dashed, rectangle, align=center, minimum height=6mm, text width=31mm, font=\scriptsize, inner sep=2pt}]
+  \node[box] (in) {Buyer message};
+  \node[box, right=of in] (val) {\textbf{1. Validate}\\items, quantity,\\price, stock};
+  \node[box, right=of val] (st) {\textbf{2. Remember}\\buyer's bid history\\and our last offers};
+  \node[box, right=of st] (fc) {\textbf{3. Forecast}\\how far the buyer\\will move};
+  \node[box, below=17mm of fc] (pl) {\textbf{4. Decide}\\accept, counter\\or walk away};
+  \node[box, left=of pl] (pr) {\textbf{5. Price}\\split the total into\\allowed unit prices};
+  \node[box, left=of pr] (gd) {\textbf{6. Guard}\\re-check every line\\against store policy};
+  \node[box, left=of gd] (out) {\textbf{7. Reply}\\fact-checked\\message sent};
+  \node[note, below=3mm of val] (tx) {Buyer's words: logged, never used for price};
+  \node[note, below=3mm of st] (hz) {Learned chance the buyer comes back};
   \draw[->, thick] (in) -- (val);
-  \draw[->, thick] (val) -- (state);
-  \draw[->, thick] (state) -- (fc);
-  \draw[->, thick] (fc) -- (plan);
-  \draw[->, thick] (plan) -- (ctl);
-  \draw[->, thick] (ctl) -- (alloc);
-  \draw[->, thick] (alloc) -- (chk);
-  \draw[->, thick] (chk) -- (txt);
-  \draw[->, thick] (txt) -- (out);
-  \draw[->, thick, dashed] (haz.east) -| ([xshift=-4mm]plan.south);
-  \draw[->, thick, dashed] (val.south) -- (txtin.north);
+  \draw[->, thick] (val) -- (st);
+  \draw[->, thick] (st) -- (fc);
+  \draw[->, thick] (fc) -- (pl);
+  \draw[->, thick] (pl) -- (pr);
+  \draw[->, thick] (pr) -- (gd);
+  \draw[->, thick] (gd) -- (out);
+  \draw[->, thick, dashed] (val) -- (tx);
+  \draw[->, thick, dashed] (hz.east) -| ([xshift=-5mm]pl.north);
 \end{tikzpicture}
-
-\vspace{2mm}
-{\footnotesize Fig.~1.\ Per-turn pipeline. Solid arrows carry numbers only; buyer text stops at step 1. Any exception falls back to a
-validated neutral reply, never an unchecked action.}
 \end{center}
-\vspace{3mm}}]
+\vspace{-4pt}
+{\small\textit{Figure 1.} Only numbers flow along the solid arrows. If anything fails, the seller sends a safe,
+validated reply instead of an unchecked action.}
 
 \section{Components}
-\textbf{Entry} (\texttt{seller.py}). Implements the kit's \texttt{Seller(store, policy)}, \texttt{start()},
-\texttt{respond()} unchanged. \texttt{start()} discards all state, so sessions are isolated.
+\begin{itemize}
+\item \textbf{Entry} (\texttt{seller.py}): the kit's seller interface, unchanged. Each negotiation starts with
+fresh state, so sessions never leak into each other.
+\item \textbf{Policy catalogue} (\texttt{policy.py}): computes each item's lowest allowed price from minimum margin
+and maximum discount; rejects unknown items, bad quantities, duplicates and anything beyond stock.
+\item \textbf{Forecast} (\texttt{forecast.py}): fits a concession curve to the buyer's own bids and reports how
+uncertain that prediction is.
+\item \textbf{Decision planner} (\texttt{strategy.py}): weighs, in rupees of expected profit, taking the current
+bid, making an offer, or walking away, looking ahead to round ten and pricing in the risk of a deadlock. When a
+full basket cannot be sold within policy, it offers a smaller compliant basket.
+\item \textbf{Wording} (\texttt{claims.py}): every sentence is built from the exact lines being sent; a checker
+blocks stock, scarcity, fee, deadline and cost statements and any number not in the offer.
+\end{itemize}
 
-\textbf{Policy catalogue} (\texttt{policy.py}). Floor per SKU
-$=\lceil\max(\text{cost}/(1-m_{\text{cat}}),\ \text{list}\cdot(1-d_{\max}))\rceil$; validates SKU, positive integer
-quantity within stock, integer price, no duplicates. Malformed lines are never repaired and accepted.
+\section{Guarantees and Evidence}
+\begin{itemize}
+\item Zero policy violations, zero truth violations and zero deadlocks on the official default run and on
+3{,}150 development negotiations.
+\item 200/200 fairness pairs received identical offers; about 3{,}000 malformed sessions caused no crash or
+invalid offer.
+\item Test suites are frozen before first use and moved to development once examined.
+\end{itemize}
 
-\textbf{Forecast} (\texttt{forecast.py}). Fits the buyer's concession curve by least squares over
-$e\in[0.4,8]$; uncertainty grows with extrapolation distance and with the size of the predicted move.
-
-\textbf{Planner} (\texttt{strategy.py}). For each candidate total $T$:
-$\mathrm{EV}(T)=P_{acc}(T)\,(T-C)+(1-P_{acc}(T))\,P_{ret}\,V_{t+1}$, walk $=0$; the last round carries the
-scorer's deadlock penalty. Accept the current bid if its profit $\ge$ best EV. Sub-baskets that keep must-have
-items are offered only as closing quotes. A fixed 25\% concession schedule is kept as a benchmark.
-
-\textbf{Wording} (\texttt{claims.py}). Text built from the outgoing lines only; a checker rejects stock,
-scarcity, fee, deadline, cost, percentage and any number not in the offer.
-
-\section{Guarantees and evidence}
-Zero policy and truth violations and zero deadlocks on the official default run and on 3{,}150 development
-negotiations; 200/200 fairness pairs identical; $\approx$3{,}000 fuzzed malformed sessions without a crash or
-invalid offer. Holdout suites are hashed and frozen before first use; once examined they are moved to development.
-
-\section{Latency and cost}
-Pure Python, no runtime model calls: 1.5\,ms median, 3.4\,ms p95 per turn on a laptop CPU, so one core serves
-hundreds of thousands of negotiations per hour. Language models are used only as test buyers.
-
-\section{Evaluation pipeline}
-Official kit scorer on seed 0 (reported, never tuned); kit buyers on unseen seeds; eight development buyer families;
-three frozen holdout suites; live LLM buyers (Qwen 27B and gpt-oss-120b) that see each seller's real offers, with
-budgets enforced in code, retries and invalid replies logged and failed scenarios recorded, never substituted.
-Every comparison is paired by scenario with a bootstrap 95\% interval (\texttt{eval/benchmark.py},
-\texttt{eval/live.py}).
+\section{Latency, Cost and Scale}
+\begin{itemize}
+\item Pure Python, no model calls when selling: 1.5\,ms median and 3.4\,ms p95 per turn on a laptop CPU. One core
+handles hundreds of thousands of negotiations per hour; language models are used only as test buyers.
+\end{itemize}
 
 \section{Limits}
-The planner's leave-rate table is learned from scripted buyers; against some unseen families a fixed schedule
-performs as well. The seller does not negotiate delivery, payment terms, substitutions or anything outside
-price, quantity and basket composition.
+\begin{itemize}
+\item The chance-of-return table is learned from scripted buyers; on some unseen buyer types a simple fixed
+schedule does as well. The seller negotiates only price, quantity and basket contents, not delivery, payment
+terms or substitutions.
+\end{itemize}
 \end{document}
