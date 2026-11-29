@@ -70,7 +70,13 @@ class Seller:
         items = message.get("items")
 
         if mtype not in ("request", "counter"):
-            return self._emit(Decision("walk" if k >= cat.max_rounds else "message"), k)
+            if k >= cat.max_rounds:
+                return self._emit(Decision("walk"), k)
+            if s.last_offer and s.plan:
+                # chat without a priced bid: restate our standing offer so the buyer can still accept it
+                return self._emit(Decision("offer", [dict(i) for i in s.last_offer],
+                                           {i["sku"]: i["qty"] for i in s.last_offer}, reason="restate"), k)
+            return self._emit(Decision("message"), k)
         wording = message.get("text")
         wording = wording if isinstance(wording, str) else ""
         if not items and wording:
