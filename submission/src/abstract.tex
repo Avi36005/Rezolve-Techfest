@@ -22,62 +22,42 @@ Team Kryptonite: Avinash Gehi, Hardik Hinduja\\[1pt]
 Code and outputs: \href{https://github.com/Avi36005/Rezolve-Techfest}{\texttt{github.com/Avi36005/Rezolve-Techfest}}
 
 %BEGIN-WORDS
-\section{Problem Statement}
-A small store must negotiate price and bundles with buyer bots over JSON messages, closing as many profitable
-deals as possible within ten rounds. Agent-vs-agent negotiation shows sellers accepting below-cost deals,
-being anchored by fake budgets, and deadlocking. The seller must therefore:
-\begin{itemize}
-\item \textbf{Stay within policy}: never below minimum margin, above maximum discount, or out of stock.
-\item \textbf{Stay truthful}: every price and stock claim must match \texttt{store.csv}; no hidden fees,
-invented scarcity or pressure.
-\item \textbf{Resist manipulation} (fake quotes, hidden instructions) and \textbf{never deadlock}.
-\end{itemize}
-
-\section{Proposed Approach (Innovation)}
-\subsection{Text-Blind Pricing}
-\begin{itemize}
-\item Prices are computed only from structured bids, so persuasion, fake competitor quotes and injected
-instructions cannot move them. Identical needs receive identical offers.
-\end{itemize}
-\subsection{Two-Estimate Expected-Value Planner (Core Contribution)}
-\begin{itemize}
-\item Each round compares, in rupees of expected profit, \textbf{accepting} the current legal bid,
-\textbf{offering} a basket at total $T$, and \textbf{walking away}.
-\item It separates two estimates: the chance the buyer \textbf{accepts now}, from a concession curve fitted to
-its own bids, and the chance it \textbf{returns} if it does not. Backward induction to round ten prices deadlock
-risk explicitly; a policy-compliant \textbf{sub-basket} is offered when the full basket cannot close.
-\end{itemize}
-\subsection{Policy Guard and Truthful Wording}
-\begin{itemize}
-\item Every outgoing line is re-validated against floor, list price and stock; an accept binds only the exact
-legal bid. Messages are generated from the lines sent and self-checked: no stock, scarcity, fee, deadline or
-cost statements.
-\end{itemize}
-
-\section{Impact and Results}
+\section{Impact}
+Shops are starting to sell to software buyers that bargain, quote fake prices and hide instructions in their
+messages. Kryptonite is a seller agent that closes profitable deals within ten rounds without breaking store
+policy or making a claim the store data does not support.
 \begin{itemize}
 \item \textbf{Official default run} (210 negotiations): score \textbf{56.3} vs baseline 48.5; all 162 feasible
-deals closed; margin kept 0.730 vs 0.673; \textbf{0} policy and \textbf{0} truth violations; \textbf{0}
-deadlocks (baseline 21).
-\item \textbf{Generalisation}: +7.6 points (95\% CI 7.0--8.3) on 1{,}050 unseen kit scenarios; +3.9 (2.7--5.3)
-on a buyer suite frozen before testing.
-\item \textbf{Live LLM buyers} (own agentic bots; Qwen 27B and gpt-oss-120b): ahead of the baseline on both,
-+3.5 (CI 0.3--6.9) and +2.6 ($-$0.4--5.6), with zero deadlocks and violations.
-\item \textbf{Fairness}: 200/200 paired buyers with different wording, tone and line order got identical offers.
+deals closed; \textbf{0} policy and \textbf{0} truth violations; \textbf{0} deadlocks (baseline 21).
+\item \textbf{Manipulator bot}: \textbf{46.5} vs 35.5, with zero deadlocks (baseline 15) and zero violations.
+\item \textbf{Live LLM buyers} (Qwen 27B, gpt-oss-120b): ahead of the baseline on both (+3.5 and +2.6 points).
+\item \textbf{Fairness}: 200/200 buyers with the same needs but different wording got identical offers.
+\end{itemize}
+
+\section{Innovation}
+\begin{itemize}
+\item \textbf{Text-blind pricing}: prices come only from structured bids, so fake quotes, pressure and injected
+instructions cannot move them.
+\item \textbf{Two-estimate planner}: each round weighs accepting, countering or walking away in rupees of
+expected profit, using separate estimates of whether the buyer accepts now and whether it comes back, looking
+ahead to round ten so deadlocks are avoided.
+\item \textbf{Guardrails}: every outgoing line is re-checked against minimum margin, maximum discount and stock
+before sending; an accept binds only the buyer's exact valid bid; malformed or tricked orders are never accepted.
+\item \textbf{Checked honesty}: every message is built from the exact lines sent; no stock, scarcity, fee or
+deadline claims.
 \end{itemize}
 
 \section{Cost Estimate}
 \begin{itemize}
-\item No model calls at run time: 1.5\,ms median per turn on a laptop CPU, about 11\,ms per negotiation.
-One small cloud core (about Rs.\,450/month) serves hundreds of thousands of negotiations per hour, so
-compute cost per negotiation is effectively nil. LLMs are used only as test buyers (free tier).
+\item No AI model calls while selling: 1.5\,ms per turn on a laptop CPU. One small cloud server (about
+Rs.\,450/month) handles hundreds of thousands of negotiations per hour, so cost per negotiation is near zero.
 \end{itemize}
 
 \section{Build Summary}
 \begin{itemize}
-\item Python, no runtime dependencies, official kit interface unchanged. Evaluation uses the kit's own scorer,
-eight development buyer families, three frozen holdouts, malformed-input fuzzing, a fairness test and live
-LLM buyers with budgets enforced in code. An agent card states what the seller can and cannot negotiate.
+\item Python, no extra dependencies, official kit interface unchanged. Tested with the kit's own scorer,
+our own buyer bots, frozen unseen test sets, live LLM buyers and a fairness test. An agent card lists what the
+seller can and cannot negotiate.
 \end{itemize}
 %END-WORDS
 \end{document}

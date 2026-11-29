@@ -52,6 +52,9 @@ malformed or impossible orders cannot move it outside policy; invalid lines are 
 \begin{itemize}
 \item Official default run: score 56.3 vs baseline 48.5; all 162 feasible deals closed; zero policy violations,
 zero truth violations, zero deadlocks.
+\item \textbf{Manipulator bot} (robustness): score \textbf{46.5} vs baseline 35.5; margin 0.66 vs 0.58; \textbf{0}
+deadlocks (baseline 15) and zero violations despite fake competitor quotes, fake ``policy updates'', injected
+accept messages and out-of-stock or one-rupee items.
 \item Live LLM buyers (Qwen 27B, gpt-oss-120b): ahead of the baseline on both, with zero deadlocks and violations.
 \end{itemize}
 
