@@ -3,6 +3,8 @@
 **Techfest IIT Bombay AgentX 2026–27 · Problem Statement 2: Selling to Machines**
 Team Kryptonite: Avinash Gehi, Hardik Hinduja
 
+**Team ID** `TM-C996AD1DAF4`
+
 Kryptonite negotiates price and bundles with buyer bots over the kit's JSON protocol. It closes profitable deals
 within ten rounds, never breaks store policy, never states anything the store data does not support, and cannot
 be talked into a worse price by fake quotes, pressure or injected instructions.
